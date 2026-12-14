@@ -2,7 +2,7 @@ import { readLocal, writeLocal } from "@/lib/storage/local";
 
 import type { Audience } from "./types";
 
-export const readKey = (audience: Audience) => `artbo:notifications:read:v1:${audience}`;
+export const readKey = (audience: Audience) => `bfw:notifications:read:v1:${audience}`;
 
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((v) => typeof v === "string");

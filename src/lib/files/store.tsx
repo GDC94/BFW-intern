@@ -44,7 +44,7 @@ const FilesContext = createContext<Value | null>(null);
 type ProviderProps = {
   children: React.ReactNode;
   /**
-   * Whose files these are (`artbo:files:v1:<id>`). Mount with `key={ownerId}` so switching
+   * Whose files these are (`bfw:files:v1:<id>`). Mount with `key={ownerId}` so switching
    * owners starts clean. Mount it only around the surfaces that need it: a fresh mount
    * re-reads the stored copy, whereas a long-lived provider would hold stale state and
    * overwrite the other side's decisions on its next write.

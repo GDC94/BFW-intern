@@ -4,7 +4,7 @@ import { readLocal } from "@/lib/storage/local";
 import { isParticipant } from "./participants";
 import type { Participant } from "./types";
 
-export const PARTICIPANTS_KEY = "artbo:admin:participants:v1";
+export const PARTICIPANTS_KEY = "bfw:admin:participants:v1";
 
 export const isArrayOf =
   <T,>(guard: (v: unknown) => v is T) =>

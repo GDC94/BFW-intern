@@ -7,8 +7,8 @@ describe("read state", () => {
   beforeEach(() => window.localStorage.clear());
 
   it("uses one versioned key per audience", () => {
-    expect(readKey("admin")).toBe("artbo:notifications:read:v1:admin");
-    expect(readKey("participant")).toBe("artbo:notifications:read:v1:participant");
+    expect(readKey("admin")).toBe("bfw:notifications:read:v1:admin");
+    expect(readKey("participant")).toBe("bfw:notifications:read:v1:participant");
   });
 
   it("round-trips a set of ids per audience", () => {

@@ -21,7 +21,7 @@ vi.stubGlobal(
   },
 );
 
-const SELECTIONS_KEY = "artbo:admin:selections:v2";
+const SELECTIONS_KEY = "bfw:admin:selections:v2";
 
 function renderForm() {
   return render(
@@ -52,7 +52,7 @@ describe("ParticipantBrandForm", () => {
   it("hides a folder whose requirement is inactive", async () => {
     window.localStorage.setItem(SELECTIONS_KEY, JSON.stringify({ "p-01": ["logos", "iconos"] }));
     window.localStorage.setItem(
-      "artbo:admin:requirements:v2",
+      "bfw:admin:requirements:v2",
       JSON.stringify([
         { id: "logos", label: "Logos", active: true },
         { id: "iconos", label: "Íconos", active: false },

@@ -36,7 +36,7 @@ describe("RequirementsCatalog", () => {
   afterEach(cleanup);
 
   it("shows an empty state next to the add action when the catalog is empty", async () => {
-    window.localStorage.setItem("artbo:admin:requirements:v2", "[]");
+    window.localStorage.setItem("bfw:admin:requirements:v2", "[]");
     render(
       <AdminProvider>
         <RequirementsCatalog />

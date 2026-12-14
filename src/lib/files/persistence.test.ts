@@ -21,8 +21,8 @@ const file = (id: string, status?: string) => ({
 
 describe("filesKey", () => {
   it("scopes by owner", () => {
-    expect(filesKey("p-01")).toBe("artbo:files:v1:p-01");
-    expect(LEGACY_FILES_KEY).toBe("artbo:files:v1");
+    expect(filesKey("p-01")).toBe("bfw:files:v1:p-01");
+    expect(LEGACY_FILES_KEY).toBe("bfw:files:v1");
   });
 });
 

@@ -8,7 +8,7 @@ import { readLocal, writeLocal } from "@/lib/storage/local";
 
 export type Brand = { name: string; description: string };
 
-const BASE_KEY = "artbo:brand:v1";
+const BASE_KEY = "bfw:brand:v1";
 const DEFAULT_BRAND: Brand = { ...MOCK_BRAND };
 
 function isBrand(value: unknown): value is Brand {
@@ -29,7 +29,7 @@ type ProviderProps = {
   children: React.ReactNode;
   /**
    * Whose brand this is. Omitted for the participant-side app, which keeps the original
-   * key; the admin passes a participant id to get an isolated copy (`artbo:brand:v1:<id>`).
+   * key; the admin passes a participant id to get an isolated copy (`bfw:brand:v1:<id>`).
    */
   ownerId?: string;
   /** Brand shown until something is saved. Defaults to the demo participant's brand. */

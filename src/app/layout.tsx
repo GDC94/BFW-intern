@@ -8,7 +8,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "BFW | Área privada",
   description: "Espacio privado de demostración para participantes de BFW.",
-  // Favicon pair (still the ARTBO wordmark, pending BFW assets): black for light browser chrome, white for dark.
+  // Favicon pair: black BFW mark for light browser chrome, white for dark.
   icons: {
     icon: [
       { url: "/favicon-light.png", type: "image/png", media: "(prefers-color-scheme: light)" },

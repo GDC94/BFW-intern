@@ -10,8 +10,8 @@ import { isArrayOf, PARTICIPANTS_KEY } from "./storage";
 import { adminReducer, initialAdminState, type AdminState } from "./state";
 import type { Participant, ParticipantInput, Requirement } from "./types";
 
-const REQUIREMENTS_KEY = "artbo:admin:requirements:v2";
-const SELECTIONS_KEY = "artbo:admin:selections:v2";
+const REQUIREMENTS_KEY = "bfw:admin:requirements:v2";
+const SELECTIONS_KEY = "bfw:admin:selections:v2";
 
 function isSelections(value: unknown): value is Record<string, string[]> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;

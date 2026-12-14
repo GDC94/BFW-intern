@@ -55,8 +55,8 @@ describe("AdminHome pending indicator", () => {
   afterEach(cleanup);
 
   it("shows plural and singular counts on desktop and mobile rows, linking to the documents tab", async () => {
-    db.set("artbo:files:v1:p-01", { logos: [f("a"), f("b")], oculta: [f("c", "approved"), f("d")] });
-    db.set("artbo:files:v1:p-02", { logos: [f("e", "pending"), f("g", "rejected")] });
+    db.set("bfw:files:v1:p-01", { logos: [f("a"), f("b")], oculta: [f("c", "approved"), f("d")] });
+    db.set("bfw:files:v1:p-02", { logos: [f("e", "pending"), f("g", "rejected")] });
     renderHome();
 
     const plural = await screen.findAllByRole("link", { name: /3 pendientes/ });
@@ -72,7 +72,7 @@ describe("AdminHome pending indicator", () => {
   });
 
   it("shows nothing for participants without pending files, and never writes", async () => {
-    db.set("artbo:files:v1:p-01", { logos: [f("a", "approved")] });
+    db.set("bfw:files:v1:p-01", { logos: [f("a", "approved")] });
     renderHome();
     await screen.findAllByText("Valentina Ospina Duarte");
     await act(async () => {});
@@ -86,7 +86,7 @@ describe("AdminHome pending indicator", () => {
     await act(async () => {});
     expect(screen.queryByText(/pendiente/)).toBeNull();
 
-    db.set("artbo:files:v1:p-01", { logos: [f("a")] });
+    db.set("bfw:files:v1:p-01", { logos: [f("a")] });
     await act(async () => {
       window.dispatchEvent(new Event("focus"));
     });

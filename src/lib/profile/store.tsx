@@ -18,7 +18,7 @@ export type Profile = {
 
 // v2: the viewer became the admin participant record; an older saved profile
 // still carries the previous placeholder name, so it must not be read back.
-const KEY = "artbo:profile:v2";
+const KEY = "bfw:profile:v2";
 
 const viewer = seedViewerParticipant();
 const DEFAULT_PROFILE: Profile = {

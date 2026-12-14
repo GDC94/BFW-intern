@@ -14,7 +14,7 @@ export type NotificationItem = Notification & { read: boolean };
 /**
  * Notifications of one audience, read from storage (never from a provider). Empty until the
  * first read finishes so server and first client render match. Re-reads on mount, route
- * change, window focus, tab visibility, `reload()` and `artbo:files:changed` (same-tab writes).
+ * change, window focus, tab visibility, `reload()` and `bfw:files:changed` (same-tab writes).
  */
 export function useNotifications(audience: Audience) {
   const pathname = usePathname();
