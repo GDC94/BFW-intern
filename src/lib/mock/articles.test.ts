@@ -18,6 +18,31 @@ describe("articles", () => {
     expect(getArticleBySlug("no-existe")).toBeUndefined();
   });
 
+  it("lists the fashion week articles in order, with no art-fair wording", () => {
+    expect(listArticleSlugs()).toEqual([
+      "montaje-del-showroom",
+      "fechas-clave",
+      "logistica-de-colecciones",
+      "pasarela-y-prensa",
+      "vender-en-bfw",
+    ]);
+    for (const article of listArticles()) {
+      const texts = [
+        article.title,
+        article.excerpt,
+        article.intro,
+        article.cover.alt,
+        ...article.sections.flatMap((s) => [
+          s.heading,
+          ...s.blocks.flatMap((b) => (b.type === "p" ? [b.text] : b.items)),
+        ]),
+      ];
+      for (const text of texts) {
+        expect(text).not.toMatch(/ARTBO|obra|galer[ií]a|coleccionista/i);
+      }
+    }
+  });
+
   it("gives every section a unique anchor id and some content", () => {
     for (const article of listArticles()) {
       const ids = article.sections.map((s) => s.id);
