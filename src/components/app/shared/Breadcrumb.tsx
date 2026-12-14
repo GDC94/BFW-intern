@@ -1,10 +1,17 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
+import { BackLink } from "./BackLink";
+
 export type BreadcrumbItem = { label: string; href?: string };
+
+/** Deeper trails than this collapse into a single "Volver" link to the parent page. */
+const MAX_VISIBLE_LEVELS = 3;
 
 /** Trail of links back to parent pages; the last item is the current page. */
 export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
+  const parentHref = items.at(-2)?.href;
+  if (items.length > MAX_VISIBLE_LEVELS && parentHref) return <BackLink href={parentHref} />;
   return (
     <nav aria-label="Ruta de navegación">
       <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] leading-5">

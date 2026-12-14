@@ -77,10 +77,10 @@ describe("Inscripciones pages", () => {
     expect(screen.getByRole("link", { name: "Invitados" }).getAttribute("href")).toBe("/inscripciones/invitados");
   });
 
-  it("labels the new registration form page", () => {
+  it("collapses the form page's four-level trail into a Volver link to its list", () => {
     withProviders(<RegistrationFormPage category="buyer" kind="national" />);
-    expect(crumbs()).toEqual(["Inscripciones", "Compradores", "Compradores nacionales", "Nueva inscripción"]);
-    expect(screen.getByRole("link", { name: "Compradores nacionales" }).getAttribute("href")).toBe(
+    expect(screen.queryByRole("navigation", { name: "Ruta de navegación" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Volver" }).getAttribute("href")).toBe(
       "/inscripciones/compradores/nacionales",
     );
   });
