@@ -26,6 +26,209 @@ const ul = (...items: string[]): ArticleBlock => ({ type: "ul", items });
 /** Entirely fictional content about taking part in a fashion week as a brand or designer. */
 const ARTICLES: Article[] = [
   {
+    slug: "concept-store",
+    title: "Concept Store: todo lo que necesitas saber para tu participación",
+    excerpt: "Cómo funciona la tienda de BFW, qué productos recibe y qué pasos seguir para que tu marca llegue a sus percheros y vitrinas.",
+    intro:
+      "El Concept Store es la tienda de BFW: un espacio de venta al público donde una selección de marcas participantes exhibe y vende sus productos durante todo el evento. Es la oportunidad de que asistentes, prensa y compradores se lleven tu marca a casa, y de ver en tiempo real cómo responde el público a tu colección.",
+    date: "2026-10-06",
+    category: "Concept Store",
+    readMinutes: 5,
+    cover: {
+      src: "/covers/concept-store.svg",
+      alt: "Ilustración de una tienda conceptual con un perchero de prendas, una estantería con bolsos, prendas dobladas y zapatos, un mostrador con una bolsa de compras y una etiqueta de precio en tonos verde esmeralda",
+    },
+    sections: [
+      {
+        id: "que-es",
+        heading: "Qué es el Concept Store",
+        blocks: [
+          p("El Concept Store reúne en un solo espacio prendas, accesorios y objetos de las marcas participantes, con una curaduría que cuida la coherencia visual y la variedad de precios. Está abierto al público durante todas las jornadas de BFW y lo atiende un equipo de ventas de la organización."),
+          p("Para tu marca es una vitrina complementaria al showroom: mientras el showroom se enfoca en compradores mayoristas, el Concept Store vende al detal y te muestra de primera mano qué piezas despiertan más interés en el público final."),
+        ],
+      },
+      {
+        id: "como-participar",
+        heading: "Cómo participar",
+        blocks: [
+          p("La participación es opcional y se solicita desde tu espacio privado hasta seis semanas antes del evento. Indica qué líneas de producto te interesa vender y adjunta un listado preliminar de referencias con fotografías."),
+          p("Un comité de curaduría revisa las solicitudes y define con cada marca la selección final. Busca un equilibrio entre las piezas protagonistas de la temporada y productos de entrada que roten con facilidad."),
+          ul("Listado preliminar de referencias con foto, tallas y precio", "Breve descripción de la marca y de la colección", "Cantidad disponible por referencia", "Persona de contacto para inventario y ventas"),
+        ],
+      },
+      {
+        id: "consignacion",
+        heading: "Modelo de consignación",
+        blocks: [
+          p("El Concept Store funciona bajo consignación: tu marca entrega el producto, la organización lo exhibe y lo vende, y al cierre se liquidan las unidades vendidas. Las unidades que no se vendan regresan a tu marca."),
+          p("Las condiciones comerciales, incluido el porcentaje de comisión, se detallan en el acuerdo de consignación que firmarás antes de entregar el inventario. Léelo con calma y resuelve tus dudas con el equipo del Concept Store antes de firmarlo."),
+        ],
+      },
+      {
+        id: "precios-y-etiquetado",
+        heading: "Precios y etiquetado",
+        blocks: [
+          p("Cada unidad debe llegar etiquetada con el nombre de la marca, la referencia, la talla, el color y el precio de venta al público con impuestos incluidos. Mantén el mismo precio que manejas en tus demás canales de venta."),
+          p("Usa un código de referencia único que coincida con el listado aprobado. Así el equipo de ventas registra cada venta sin errores y tus reportes cuadran con tu inventario."),
+          ul("Etiqueta colgante con referencia, talla y precio", "Precio final con impuestos incluidos", "Código igual al del listado aprobado", "Empaque o bolsa de marca, si cuentas con uno"),
+        ],
+      },
+      {
+        id: "entrega-de-inventario",
+        heading: "Entrega del inventario",
+        blocks: [
+          p("El inventario se entrega durante los días de montaje, en la franja horaria que te asignemos. El equipo del Concept Store cuenta las unidades contigo y ambos firman un acta de recepción."),
+          p("Lleva las prendas colgadas, con sus ganchos, y los accesorios en cajas rotuladas con el nombre de la marca. Si una referencia llega con defectos o sin etiqueta, quedará fuera de la exhibición hasta que se corrija."),
+        ],
+      },
+      {
+        id: "ventas-y-liquidacion",
+        heading: "Reportes de venta y liquidación",
+        blocks: [
+          p("Al cierre de cada jornada recibirás en tu espacio privado un reporte con las unidades vendidas por referencia. Si una pieza se agota, puedes reponerla antes de la apertura del día siguiente, previa coordinación con el equipo."),
+          p("Tras el desmontaje se hace el conteo final, se devuelven las unidades no vendidas y se emite la liquidación. El pago se realiza en las semanas siguientes al cierre, según los plazos del acuerdo de consignación."),
+          ul("Reporte diario de ventas por referencia", "Reposición antes de la apertura de cada jornada", "Conteo final y devolución del inventario no vendido", "Liquidación según el acuerdo firmado"),
+        ],
+      },
+    ],
+    sources: [],
+  },
+  {
+    slug: "inmersion",
+    title: "Inmersión: postula tu marca en el espacio conceptual de BFW",
+    excerpt: "Qué es Inmersión, qué busca el comité curatorial y cómo preparar una postulación sólida para el espacio conceptual de BFW.",
+    intro:
+      "Inmersión es el espacio conceptual de BFW: un recorrido en el que un grupo reducido de marcas presenta su universo creativo a través de instalaciones, objetos, sonido y luz. Más que exhibir prendas, se trata de contar la idea que hay detrás de ellas.",
+    date: "2026-09-29",
+    category: "Convocatoria",
+    readMinutes: 5,
+    cover: {
+      src: "/covers/inmersion.svg",
+      alt: "Ilustración de un espacio inmersivo con arcos de luz que se pierden en perspectiva, un vestido suspendido sobre un pedestal bajo un haz de luz, proyecciones de formas orgánicas y la silueta de una visitante en tonos cian",
+    },
+    sections: [
+      {
+        id: "que-es-inmersion",
+        heading: "Qué es Inmersión",
+        blocks: [
+          p("Inmersión ocupa un área independiente dentro del recinto, diseñada como una secuencia de ambientes. Cada marca seleccionada recibe un módulo para desarrollar una instalación que dialogue con su colección y con el concepto general de la edición."),
+          p("El público recorre el espacio a su ritmo. Por eso, cada propuesta debe comunicarse sola, sin depender de un vendedor ni de textos extensos."),
+        ],
+      },
+      {
+        id: "quien-puede-postularse",
+        heading: "Quién puede postularse",
+        blocks: [
+          p("Pueden postularse las marcas y los diseñadores inscritos en BFW que tengan una propuesta con un concepto claro: una colección de la temporada, una cápsula especial o una investigación en curso sobre materiales y procesos."),
+          ul("Marcas y diseñadores con participación confirmada en BFW", "Propuestas individuales o colaboraciones entre dos marcas", "Proyectos que puedan montarse y desmontarse en los tiempos del evento"),
+        ],
+      },
+      {
+        id: "que-busca-el-comite",
+        heading: "Qué busca el comité curatorial",
+        blocks: [
+          p("El comité evalúa cada propuesta por su coherencia conceptual, su capacidad de generar una experiencia para el visitante y su viabilidad técnica. También valora el trabajo con oficios, materiales locales y procesos responsables."),
+          p("No se buscan montajes costosos, sino ideas claras y bien ejecutadas. Una instalación sencilla, con una narrativa precisa, puede tener más fuerza que una de gran escala."),
+          ul("Concepto: una idea central que se entienda durante el recorrido", "Experiencia: cómo vive el visitante tu propuesta", "Viabilidad: montaje, materiales y presupuesto realistas", "Coherencia con la colección y con la identidad de la marca"),
+        ],
+      },
+      {
+        id: "pasos-para-postularte",
+        heading: "Pasos para postularte",
+        blocks: [
+          p("La postulación se hace desde tu espacio privado, en la sección de convocatorias. Puedes guardar un borrador y completarlo por partes antes de la fecha de cierre."),
+          ul(
+            "Completa el formulario con los datos de la marca y de la persona responsable del proyecto",
+            "Escribe una memoria conceptual de máximo una página",
+            "Adjunta bocetos, renders o referencias visuales del montaje",
+            "Describe materiales y necesidades eléctricas y de iluminación",
+            "Incluye un presupuesto estimado y el cronograma de producción",
+          ),
+          p("Revisa que los archivos estén en PDF o en formatos de imagen comunes y que cada uno lleve el nombre de tu marca."),
+        ],
+      },
+      {
+        id: "seleccion-y-resultados",
+        heading: "Selección y resultados",
+        blocks: [
+          p("Las postulaciones cierran ocho semanas antes del evento. En las dos semanas siguientes, el comité revisa las propuestas y puede pedir una conversación breve con algunas marcas para aclarar detalles."),
+          p("Los resultados se comunican por correo y en tu espacio privado unas seis semanas antes de BFW. Las marcas seleccionadas reciben las especificaciones técnicas del módulo y el acompañamiento del equipo de producción para ajustar su proyecto."),
+          ul("Cierre de postulaciones: ocho semanas antes del evento", "Publicación de resultados: seis semanas antes", "Montaje del espacio: tres días antes de la apertura"),
+        ],
+      },
+    ],
+    sources: [],
+  },
+  {
+    slug: "dialogos-de-industria",
+    title: "Diálogos de industria: conoce los pasos que debes seguir para postularte",
+    excerpt: "Formatos, perfiles y materiales para proponer un panel, una conversación o un taller en el programa de charlas de BFW.",
+    intro:
+      "Diálogos de industria es el programa de conversaciones de BFW. Durante el evento, diseñadores, marcas, compradores, periodistas y especialistas comparten su experiencia sobre creación, negocio y futuro de la moda. Si tienes algo valioso que contar, puedes postularte como ponente.",
+    date: "2026-09-22",
+    category: "Convocatoria",
+    readMinutes: 4,
+    cover: {
+      src: "/covers/dialogos-de-industria.svg",
+      alt: "Ilustración de un escenario con dos sillones, una mesa baja, micrófonos de pie, un atril y una pantalla con un globo de diálogo, frente a filas de público vistas de espaldas, en tonos naranja",
+    },
+    sections: [
+      {
+        id: "el-programa",
+        heading: "El programa",
+        blocks: [
+          p("Las sesiones se realizan en una sala dedicada dentro del recinto, en franjas de mañana y de tarde que no se cruzan con los desfiles principales. El público incluye marcas participantes, compradores, prensa, estudiantes y profesionales del sector."),
+          p("Cada edición propone algunos ejes temáticos, como sostenibilidad y materiales, negocio y comercialización, comunicación digital, y oficio y diseño local. Las propuestas que se conectan con esos ejes tienen más posibilidades de ser seleccionadas."),
+        ],
+      },
+      {
+        id: "formatos",
+        heading: "Formatos",
+        blocks: [
+          ul(
+            "Panel: tres o cuatro participantes y una persona que modera, 45 minutos",
+            "Conversación: dos voces en diálogo, 30 minutos",
+            "Taller: sesión práctica con cupo limitado, hasta 90 minutos",
+            "Charla breve: una persona presenta un caso o una idea, 20 minutos",
+          ),
+          p("Indica en tu postulación el formato que prefieres. El equipo de programación puede sugerirte otro si encaja mejor con la agenda o con tu tema."),
+        ],
+      },
+      {
+        id: "quien-puede-postularse",
+        heading: "Quién puede postularse",
+        blocks: [
+          p("La convocatoria está abierta a los diseñadores y las marcas participantes, y a profesionales que ellos propongan, como su director creativo, un proveedor de materiales o un aliado comercial. Valoramos la diversidad de perfiles, regiones y trayectorias."),
+          p("Si propones un panel, puedes sugerir a las demás personas participantes, pero su asistencia debe estar confirmada antes de enviar la postulación."),
+        ],
+      },
+      {
+        id: "pasos-para-postularte",
+        heading: "Pasos para postularte",
+        blocks: [
+          ul(
+            "Ingresa a la sección de convocatorias de tu espacio privado",
+            "Elige el formato y el eje temático de tu propuesta",
+            "Escribe un título y un resumen de máximo 200 palabras",
+            "Agrega una semblanza breve y una foto de cada ponente",
+            "Indica las necesidades técnicas: proyección, sonido o materiales para el taller",
+          ),
+          p("Puedes enviar hasta dos propuestas por marca. Si envías dos, indica cuál es tu prioridad."),
+        ],
+      },
+      {
+        id: "fechas-y-seleccion",
+        heading: "Fechas y selección",
+        blocks: [
+          p("Las postulaciones cierran siete semanas antes del evento. El equipo de programación revisa la pertinencia del tema, la claridad del resumen y el equilibrio de la agenda, y confirma a los ponentes seleccionados unas cinco semanas antes."),
+          p("Las personas seleccionadas envían su presentación final dos semanas antes de BFW y asisten a una prueba técnica en la sala el día previo a su sesión."),
+          ul("Cierre de postulaciones: siete semanas antes del evento", "Confirmación de ponentes: cinco semanas antes", "Entrega de presentaciones: dos semanas antes", "Prueba técnica: el día anterior a la sesión"),
+        ],
+      },
+    ],
+    sources: [],
+  },
+  {
     slug: "montaje-del-showroom",
     title: "Montaje de tu showroom: qué esperar y cómo prepararte",
     excerpt: "Horarios, accesos y recomendaciones para que el montaje de tu showroom salga sin contratiempos.",
@@ -95,7 +298,7 @@ const ARTICLES: Article[] = [
       "Organizar tu participación es más fácil con un calendario a la vista. Aquí reunimos los hitos principales y lo que se espera de cada marca en cada etapa. Las fechas exactas se confirman por correo y en tu espacio privado.",
     date: "2026-09-02",
     category: "Información",
-    readMinutes: 3,
+    readMinutes: 4,
     cover: { src: "/covers/fechas-clave.svg", alt: "Ilustración de un calendario con días resaltados, un reloj despertador y una línea de tiempo con hitos y una bandera" },
     sections: [
       {
@@ -108,10 +311,23 @@ const ARTICLES: Article[] = [
         ],
       },
       {
+        id: "convocatorias",
+        heading: "Convocatorias: Inmersión, Diálogos de industria y Concept Store",
+        blocks: [
+          p("Si quieres participar en los programas especiales de BFW, ten en cuenta sus cierres. Las postulaciones se hacen desde tu espacio privado y cada programa tiene su propio proceso de selección."),
+          ul(
+            "Inmersión: postulaciones hasta ocho semanas antes del evento",
+            "Diálogos de industria: postulaciones hasta siete semanas antes",
+            "Concept Store: solicitud de participación hasta seis semanas antes",
+            "Concept Store: entrega del inventario durante los días de montaje",
+          ),
+        ],
+      },
+      {
         id: "montaje-del-showroom",
         heading: "Montaje del showroom",
         blocks: [
-          p("El montaje se realiza en los dos días previos a la apertura. Recibirás tu franja horaria por correo con al menos dos semanas de anticipación."),
+          p("El montaje se realiza en los dos días previos a la apertura. Recibirás tu franja horaria por correo con al menos dos semanas de anticipación. Las marcas seleccionadas para Inmersión empiezan un día antes, con su propio cronograma."),
           p("El día anterior a la apertura se hacen pruebas de iluminación y de conexión eléctrica. Si usas pantallas o equipos especiales, avísanos para programar tu revisión."),
         ],
       },
@@ -138,65 +354,6 @@ const ARTICLES: Article[] = [
         blocks: [
           p("Al terminar la última jornada comienza el desmontaje. Los horarios de salida se asignan por marca para mantener el orden en los muelles."),
           p("En las dos semanas siguientes recibirás una encuesta de satisfacción y un resumen con cifras generales de asistencia, prensa y citas comerciales. Tus respuestas nos ayudan a mejorar la siguiente edición."),
-        ],
-      },
-    ],
-    sources: [],
-  },
-  {
-    slug: "logistica-de-colecciones",
-    title: "Logística y transporte de tus colecciones",
-    excerpt: "Cómo coordinar el traslado, el empaque y el seguro de tus prendas y muestras hacia el recinto.",
-    intro:
-      "Llevar una colección completa al evento exige orden. Estas recomendaciones te ayudarán a organizar el transporte, proteger tus prendas y saber en todo momento dónde está cada referencia.",
-    date: "2026-08-21",
-    category: "Logística",
-    readMinutes: 4,
-    cover: {
-      src: "/covers/logistica-de-colecciones.svg",
-      alt: "Ilustración de un camión de reparto junto a un perchero rodante con fundas de ropa y cajas marcadas con un gancho, con una ruta punteada y pines de ubicación en tonos verde azulado",
-    },
-    sections: [
-      {
-        id: "planeacion",
-        heading: "Planeación del traslado",
-        blocks: [
-          p("Empieza por un inventario de todo lo que viajará: prendas de pasarela, muestras para el showroom, accesorios, percheros y material de exhibición. Con esos datos podrás pedir cotizaciones comparables."),
-          p("Reserva el transporte con al menos cuatro semanas de anticipación. Durante la semana del evento, los vehículos con percheros internos se agotan rápido."),
-          ul("Inventario por referencia, talla y color", "Fecha de salida y de llegada al recinto", "Separación entre looks de pasarela y muestras de venta"),
-        ],
-      },
-      {
-        id: "empaque",
-        heading: "Empaque adecuado",
-        blocks: [
-          p("Transporta las prendas colgadas, en fundas transpirables y con el gancho definitivo. Así llegan sin arrugas y se reduce el tiempo de vaporizado."),
-          p("Los accesorios, el calzado y las piezas con aplicaciones viajan en cajas rígidas con separadores. Marca cada caja con el nombre de la marca, su contenido y un código que coincida con tu inventario."),
-        ],
-      },
-      {
-        id: "seguros-y-documentos",
-        heading: "Seguros y documentación de viaje",
-        blocks: [
-          p("Verifica que tu póliza cubra las prendas durante el traslado y la permanencia en el recinto. Declara valores con base en tus costos de producción o en tu lista de precios."),
-          p("Cada envío debe llevar una lista de empaque, una copia del inventario y el contacto de la persona responsable. Si la colección llega desde otra ciudad o del exterior, confirma con anticipación los tiempos de transporte y los trámites aduaneros."),
-          ul("Lista de empaque por caja o perchero", "Copia de la póliza de seguro", "Acta de salida firmada con fotografías"),
-        ],
-      },
-      {
-        id: "recepcion",
-        heading: "Recepción y bodega en el recinto",
-        blocks: [
-          p("A la llegada, un coordinador verificará contigo el estado de cada caja y perchero. Anota cualquier novedad en el acta de recepción."),
-          p("Las prendas de pasarela pasan directo a backstage y las muestras al showroom. Si usas la bodega común, rotula todo con el nombre de la marca y el número de espacio; el personal solo entrega materiales a quien figure en la autorización."),
-        ],
-      },
-      {
-        id: "retorno",
-        heading: "Retorno de la colección",
-        blocks: [
-          p("Programa el transporte de regreso desde antes del evento. Los muelles se saturan al final, y quienes llegan sin cita pueden esperar varias horas para cargar."),
-          p("Antes de cerrar cada caja, cuenta las prendas contra el inventario de ingreso. Si dejaste muestras con compradores o con prensa, registra quién las tiene y la fecha acordada de devolución."),
         ],
       },
     ],
@@ -246,7 +403,7 @@ const ARTICLES: Article[] = [
         id: "redes-e-influenciadores",
         heading: "Redes sociales e influenciadores",
         blocks: [
-          p("Usa las etiquetas oficiales de BFW y menciona a tu equipo creativo. Programa publicaciones para los días previos y comparte backstage, fittings y detalles de las prendas en vivo."),
+          p("Usa las etiquetas oficiales de BFW y menciona a tu equipo creativo. Programa publicaciones para los días previos y comparte backstage, fittings y detalles de las prendas en vivo. Si participas en Inmersión o en Diálogos de industria, inclúyelos en tu plan: son contenidos que los medios buscan más allá del desfile."),
           p("Si invitas creadores de contenido, define con ellos de antemano qué esperas: asistencia al desfile, visita al showroom o una publicación específica. Acuerdos claros evitan malentendidos."),
         ],
       },
@@ -281,6 +438,7 @@ const ARTICLES: Article[] = [
         blocks: [
           p("Organiza el showroom con una lógica clara: por cápsula, por ocasión de uso o por línea de precio. Un recorrido ordenado ayuda al comprador a imaginar la colección en su tienda."),
           p("Incluye referencias de entrada, más fáciles de vender, junto a las piezas protagonistas del desfile. Suelen abrir la puerta a tiendas que aún no conocen tu marca."),
+          p("Si tu marca está en el Concept Store, revisa sus reportes diarios de venta: muestran qué piezas atraen al público final y te dan argumentos concretos frente a los compradores."),
         ],
       },
       {

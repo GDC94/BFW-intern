@@ -1,11 +1,14 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { getArticleBySlug, listArticles, listArticleSlugs } from "./articles";
 
+const PUBLIC_DIR = join(process.cwd(), "public");
+
 describe("articles", () => {
-  it("has between 4 and 6 articles with unique slugs", () => {
+  it("has seven articles with unique slugs", () => {
     const slugs = listArticleSlugs();
-    expect(slugs.length).toBeGreaterThanOrEqual(4);
-    expect(slugs.length).toBeLessThanOrEqual(6);
+    expect(slugs).toHaveLength(7);
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
@@ -20,9 +23,11 @@ describe("articles", () => {
 
   it("lists the fashion week articles in order, with no art-fair wording", () => {
     expect(listArticleSlugs()).toEqual([
+      "concept-store",
+      "inmersion",
+      "dialogos-de-industria",
       "montaje-del-showroom",
       "fechas-clave",
-      "logistica-de-colecciones",
       "pasarela-y-prensa",
       "vender-en-bfw",
     ]);
@@ -51,6 +56,36 @@ describe("articles", () => {
         expect(section.heading.length).toBeGreaterThan(0);
         expect(section.blocks.length).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it("drops the logistics and transport article", () => {
+    expect(getArticleBySlug("logistica-de-colecciones")).toBeUndefined();
+    for (const article of listArticles()) {
+      expect(article.title).not.toMatch(/log[ií]stica|transporte/i);
+    }
+  });
+
+  it("publishes the Concept Store, Inmersión and Diálogos de industria articles", () => {
+    expect(getArticleBySlug("concept-store")?.title).toBe(
+      "Concept Store: todo lo que necesitas saber para tu participación",
+    );
+    expect(getArticleBySlug("inmersion")?.title).toBe("Inmersión: postula tu marca en el espacio conceptual de BFW");
+    expect(getArticleBySlug("dialogos-de-industria")?.title).toBe(
+      "Diálogos de industria: conoce los pasos que debes seguir para postularte",
+    );
+  });
+
+  it("lists articles from newest to oldest so the featured card is the latest", () => {
+    const dates = listArticles().map((a) => a.date);
+    expect(dates).toEqual([...dates].sort().reverse());
+  });
+
+  it("points every cover to an existing file in public/", () => {
+    for (const article of listArticles()) {
+      expect(article.cover.src).toBe(`/covers/${article.slug}.svg`);
+      expect(article.cover.alt.length).toBeGreaterThan(0);
+      expect(existsSync(join(PUBLIC_DIR, article.cover.src))).toBe(true);
     }
   });
 });
