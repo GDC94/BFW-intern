@@ -1,22 +1,27 @@
 import {
-  GALLERY_FIELDS,
+  isKnownScope,
+  isSameScope,
+  MULTI_FIELD_NAMES,
+  type MultiFieldName,
   REGISTRATION_CATEGORIES,
+  REGISTRATION_FIELD_NAMES,
   REGISTRATION_KINDS,
-  type RegistrationCategory,
+  REGISTRATION_SCOPES,
   type RegistrationField,
   type RegistrationFieldName,
-  type RegistrationKind,
+  type RegistrationScope,
+  type RegistrationValue,
   type RegistrationValues,
   registrationFields,
+  type SelectField,
+  type TextFieldName,
 } from "@/lib/inscriptions/fields";
 import { toNameCase } from "@/lib/profile/names";
 import { readLocal, writeLocal } from "@/lib/storage/local";
 
-export type Registration = {
+export type Registration = RegistrationScope & {
   /** Generated on the first save; the per-registration URL segment. */
   id: string;
-  category: RegistrationCategory;
-  kind: RegistrationKind;
   values: RegistrationValues;
   /** ISO timestamp of the first save. */
   createdAt: string;
@@ -36,58 +41,87 @@ export function sanitizePhone(value: string): string {
   return value.replace(/[^\d\s()+\-.]/g, "");
 }
 
-function findField(
-  category: RegistrationCategory,
-  kind: RegistrationKind,
-  name: RegistrationFieldName,
-): RegistrationField | undefined {
-  return registrationFields(category, kind).find((field) => field.name === name);
+function findField(scope: RegistrationScope, name: RegistrationFieldName): RegistrationField | undefined {
+  return registrationFields(scope).find((field) => field.name === name);
 }
 
 /** The message a field shows for `value`, or null when it is valid (or not part of that form). */
-export function fieldError(
-  category: RegistrationCategory,
-  kind: RegistrationKind,
-  name: RegistrationFieldName,
-  value: string | undefined,
-): string | null {
-  const field = findField(category, kind, name);
+export function fieldError(scope: RegistrationScope, name: RegistrationFieldName, value: RegistrationValue): string | null {
+  const field = findField(scope, name);
   if (!field) return null;
-  const trimmed = (value ?? "").trim();
+  if (field.input === "multiselect") {
+    const chosen = Array.isArray(value) ? value : [];
+    if (chosen.length === 0) return field.required ? REQUIRED_MESSAGE : null;
+    return chosen.every((option) => field.options.includes(option)) ? null : REQUIRED_MESSAGE;
+  }
+  const trimmed = (typeof value === "string" ? value : "").trim();
   if (!trimmed) return field.required ? REQUIRED_MESSAGE : null;
   if (field.input === "email" && !EMAIL_PATTERN.test(trimmed)) return EMAIL_MESSAGE;
-  if (field.input === "select" && field.options && !field.options.includes(trimmed)) return REQUIRED_MESSAGE;
+  if (field.input === "select" && !field.options.includes(trimmed)) return REQUIRED_MESSAGE;
   return null;
 }
 
-export function isRegistrationComplete(
-  category: RegistrationCategory,
-  kind: RegistrationKind,
-  values: RegistrationValues,
-): boolean {
-  return registrationFields(category, kind).every(
-    (field) => fieldError(category, kind, field.name, values[field.name]) === null,
-  );
+export function isRegistrationComplete(scope: RegistrationScope, values: RegistrationValues): boolean {
+  return registrationFields(scope).every((field) => fieldError(scope, field.name, values[field.name]) === null);
 }
 
-function isRegistration(value: unknown): value is Registration {
-  if (typeof value !== "object" || value === null) return false;
+/** A field's value as one spreadsheet or card text: multiple choices joined with ", ". */
+export function displayValue(values: RegistrationValues, name: RegistrationFieldName): string {
+  const value: RegistrationValue = values[name];
+  return Array.isArray(value) ? value.join(", ") : ((value as string | undefined) ?? "");
+}
+
+const FIELD_NAMES = new Set<string>(REGISTRATION_FIELD_NAMES);
+const MULTI_NAMES = new Set<string>(MULTI_FIELD_NAMES);
+/** Field keys of earlier releases, read under their current name. */
+const LEGACY_FIELD_NAMES: Record<string, RegistrationFieldName> = { galleryName: "accountName" };
+
+function isStringList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+/** Reads stored values, keeping only current field names with a value of their type (string list for multiple choices). */
+function readValues(raw: object): RegistrationValues {
+  const values: Record<string, string | string[]> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const name = FIELD_NAMES.has(key) ? key : LEGACY_FIELD_NAMES[key];
+    if (name === undefined || (name !== key && name in raw)) continue;
+    if (MULTI_NAMES.has(name) ? isStringList(value) : typeof value === "string") values[name] = value as string | string[];
+  }
+  return values as RegistrationValues;
+}
+
+/**
+ * One stored record, or null when it is malformed or belongs to a list that no
+ * longer exists (e.g. the tentative "guest" category of an earlier release).
+ */
+function readRegistration(value: unknown): Registration | null {
+  if (typeof value !== "object" || value === null) return null;
   const v = value as Record<string, unknown>;
-  return (
-    typeof v.id === "string" &&
-    v.id.length > 0 &&
-    (v.category === "buyer" || v.category === "guest") &&
-    (v.kind === "national" || v.kind === "international") &&
-    typeof v.values === "object" &&
-    v.values !== null &&
-    Object.values(v.values).every((field) => typeof field === "string") &&
-    typeof v.createdAt === "string" &&
-    typeof v.updatedAt === "string"
-  );
+  const scope = { category: v.category, kind: v.kind ?? undefined };
+  if (
+    typeof v.id !== "string" ||
+    v.id.length === 0 ||
+    !isKnownScope(scope) ||
+    typeof v.values !== "object" ||
+    v.values === null ||
+    typeof v.createdAt !== "string" ||
+    typeof v.updatedAt !== "string"
+  ) {
+    return null;
+  }
+  return {
+    id: v.id,
+    ...scopeOf(scope),
+    values: readValues(v.values),
+    createdAt: v.createdAt,
+    updatedAt: v.updatedAt,
+  };
 }
 
-function isRegistrationList(value: unknown): value is Registration[] {
-  return Array.isArray(value) && value.every(isRegistration);
+/** `scope` without an `undefined` kind key, so stored records stay minimal. */
+function scopeOf(scope: RegistrationScope): RegistrationScope {
+  return scope.kind === undefined ? { category: scope.category } : { category: scope.category, kind: scope.kind };
 }
 
 function newId(): string {
@@ -95,48 +129,111 @@ function newId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-/** Every registration saved from this browser, in save order. */
+/** Every registration saved from this browser, in save order. Records that cannot be read are skipped. */
 export function readRegistrations(): Registration[] {
-  return readLocal(REGISTRATIONS_KEY, [], isRegistrationList);
+  return readLocal<unknown[]>(REGISTRATIONS_KEY, [], Array.isArray).flatMap((value) => readRegistration(value) ?? []);
 }
 
 /** The registrations of one list, oldest first. */
-export function listRegistrations(category: RegistrationCategory, kind: RegistrationKind): Registration[] {
+export function listRegistrations(scope: RegistrationScope): Registration[] {
   return readRegistrations()
-    .filter((r) => r.category === category && r.kind === kind)
+    .filter((r) => isSameScope(r, scope))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
 /** The registration `id` of that list, or null when it does not exist there. */
-export function getRegistration(category: RegistrationCategory, kind: RegistrationKind, id: string): Registration | null {
-  return readRegistrations().find((r) => r.id === id && r.category === category && r.kind === kind) ?? null;
+export function getRegistration(scope: RegistrationScope, id: string): Registration | null {
+  return readRegistrations().find((r) => r.id === id && isSameScope(r, scope)) ?? null;
+}
+
+function quotaFields(scope: RegistrationScope): (SelectField & { quotas: Readonly<Record<string, number>> })[] {
+  return registrationFields(scope).filter(
+    (field): field is SelectField & { quotas: Readonly<Record<string, number>> } =>
+      field.input === "select" && field.quotas !== undefined,
+  );
+}
+
+/**
+ * Options of each quota field of `scope` that no other registration may pick:
+ * the quota is used by the list's registrations other than `id` (so an edited
+ * registration keeps its own slot).
+ */
+export function fullOptions(
+  scope: RegistrationScope,
+  id?: string,
+  registrations: Registration[] = listRegistrations(scope),
+): Partial<Record<TextFieldName, string[]>> {
+  const others = registrations.filter((r) => r.id !== id);
+  const full: Partial<Record<TextFieldName, string[]>> = {};
+  for (const field of quotaFields(scope)) {
+    full[field.name] = field.options.filter((option) => {
+      const quota = field.quotas[option];
+      return quota !== undefined && others.filter((r) => r.values[field.name] === option).length >= quota;
+    });
+  }
+  return full;
+}
+
+/** Why `values` does not fit in the list's quotas (e.g. "Ya completaste los cupos de Diseñador (3)"), or null. */
+export function quotaError(scope: RegistrationScope, values: RegistrationValues, id?: string): string | null {
+  const full = fullOptions(scope, id);
+  for (const field of quotaFields(scope)) {
+    const chosen = values[field.name]?.trim();
+    if (chosen && full[field.name]?.includes(chosen)) {
+      return `Ya completaste los cupos de ${chosen} (${field.quotas[chosen]})`;
+    }
+  }
+  return null;
+}
+
+/** True when a quota field of the list has every option full, so no new registration fits. */
+export function isScopeFull(scope: RegistrationScope, registrations: Registration[] = listRegistrations(scope)): boolean {
+  const full = fullOptions(scope, undefined, registrations);
+  return quotaFields(scope).some((field) => field.options.every((option) => full[field.name]?.includes(option)));
+}
+
+/** Explains a full list, e.g. "Ya completaste todos los cupos: Diseñador (3) y Servicios (2).". */
+export function scopeFullMessage(scope: RegistrationScope): string {
+  const quotas = quotaFields(scope).flatMap((field) =>
+    field.options.map((option) => `${option} (${field.quotas[option]})`),
+  );
+  const list = quotas.length > 1 ? `${quotas.slice(0, -1).join(", ")} y ${quotas.at(-1)}` : (quotas[0] ?? "");
+  return `Ya completaste todos los cupos: ${list}.`;
+}
+
+/** The form's own fields of `input`: text trimmed, multiple choices deduplicated in option order. */
+function formValues(scope: RegistrationScope, input: RegistrationValues): RegistrationValues {
+  const values: Record<string, string | string[]> = {};
+  for (const field of registrationFields(scope)) {
+    if (field.input === "multiselect") {
+      const chosen = input[field.name as MultiFieldName] ?? [];
+      values[field.name] = field.options.filter((option) => chosen.includes(option));
+    } else {
+      values[field.name] = (input[field.name as TextFieldName] ?? "").trim();
+    }
+  }
+  return values as RegistrationValues;
 }
 
 /**
  * Creates a registration (no `id`) or updates the one with `id`. Keeps only the
  * form's own fields, trimmed, and the first `createdAt`. Returns the saved
- * registration, or null when a field is invalid, `id` belongs to another list,
- * or storage rejected the write.
+ * registration, or null when the scope is unknown, a field is invalid, a quota
+ * is full, `id` belongs to another list, or storage rejected the write.
  */
-export function saveRegistration(
-  category: RegistrationCategory,
-  kind: RegistrationKind,
-  input: RegistrationValues,
-  id?: string,
-): Registration | null {
-  if (!isRegistrationComplete(category, kind, input)) return null;
-  const values: RegistrationValues = {};
-  for (const field of registrationFields(category, kind)) values[field.name] = (input[field.name] ?? "").trim();
+export function saveRegistration(scope: RegistrationScope, input: RegistrationValues, id?: string): Registration | null {
+  if (!isKnownScope(scope) || !isRegistrationComplete(scope, input)) return null;
+  const values = formValues(scope, input);
+  if (quotaError(scope, values, id) !== null) return null;
 
   const all = readRegistrations();
   const previous = id === undefined ? undefined : all.find((r) => r.id === id);
-  if (previous && (previous.category !== category || previous.kind !== kind)) return null;
+  if (previous && !isSameScope(previous, scope)) return null;
 
   const now = new Date().toISOString();
   const next: Registration = {
     id: previous?.id ?? id ?? newId(),
-    category,
-    kind,
+    ...scopeOf(scope),
     values,
     createdAt: previous?.createdAt ?? now,
     updatedAt: now,
@@ -153,10 +250,12 @@ export function deleteRegistration(id: string): boolean {
   );
 }
 
-/** Gallery name of the most recently saved registration, to prefill a new one. */
-export function suggestedGalleryName(): string {
-  const latest = [...readRegistrations()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
-  return latest?.values.galleryName ?? "";
+/** Account name of the most recently saved registration that has one, to prefill a new buyer. */
+export function suggestedAccountName(): string {
+  const latest = [...readRegistrations()]
+    .filter((r) => r.values.accountName)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  return latest?.values.accountName ?? "";
 }
 
 /** Card and form title: the registrant's name, else "Inscripción N" (`position` is 1-based within its list). */
@@ -174,45 +273,27 @@ function formatTimestamp(iso: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-/** One column per distinct form field, in form order: gallery, then national, then international-only fields. */
-function exportColumns(): RegistrationField[] {
-  const columns: RegistrationField[] = [...GALLERY_FIELDS];
-  const national = REGISTRATION_KINDS.national.buyerFields;
-  const international = REGISTRATION_KINDS.international.buyerFields;
-  // Interleave so that matching fields line up: national order, each followed by
-  // the international-only field that sits at the same position.
-  const seen = new Set<RegistrationFieldName>(columns.map((c) => c.name));
-  const maxLength = Math.max(national.length, international.length);
-  for (let i = 0; i < maxLength; i++) {
-    for (const field of [national[i], international[i]]) {
-      if (field && !seen.has(field.name)) {
-        seen.add(field.name);
-        columns.push(field);
-      }
-    }
-  }
-  return columns;
+/** One column per field used by any form, in `REGISTRATION_FIELD_NAMES` order, headed by its first form label. */
+function exportColumns(): { name: RegistrationFieldName; label: string }[] {
+  const fields = REGISTRATION_SCOPES.flatMap(registrationFields);
+  return REGISTRATION_FIELD_NAMES.flatMap((name) => {
+    const field = fields.find((f) => f.name === name);
+    return field ? [{ name, label: field.exportLabel ?? field.label }] : [];
+  });
 }
 
-const CATEGORY_ORDER: Record<RegistrationCategory, number> = { buyer: 0, guest: 1 };
-const KIND_ORDER: Record<RegistrationKind, number> = { national: 0, international: 1 };
+const scopeOrder = (r: Registration) => REGISTRATION_SCOPES.findIndex((scope) => isSameScope(scope, r));
 
-/** Header plus one row per registration (buyers, then guests; nationals first; oldest first), ready for `buildXlsx`. */
+/** Header plus one row per registration (in `REGISTRATION_SCOPES` order, oldest first), ready for `buildXlsx`. */
 export function registrationRows(registrations: Registration[]): string[][] {
   const columns = exportColumns();
-  const sorted = [...registrations].sort(
-    (a, b) =>
-      CATEGORY_ORDER[a.category] - CATEGORY_ORDER[b.category] ||
-      KIND_ORDER[a.kind] - KIND_ORDER[b.kind] ||
-      a.createdAt.localeCompare(b.createdAt),
-  );
+  const sorted = [...registrations].sort((a, b) => scopeOrder(a) - scopeOrder(b) || a.createdAt.localeCompare(b.createdAt));
   return [
-    ["Categoría", "Tipo", "Tipo de invitado", ...columns.map((c) => c.label), "Fecha de inscripción"],
+    ["Categoría", "Tipo", ...columns.map((c) => c.label), "Fecha de inscripción"],
     ...sorted.map((r) => [
       REGISTRATION_CATEGORIES[r.category].label,
-      REGISTRATION_KINDS[r.kind].label,
-      r.values.guestType ?? "",
-      ...columns.map((c) => r.values[c.name] ?? ""),
+      r.kind === undefined ? "" : REGISTRATION_KINDS[r.kind].label,
+      ...columns.map((c) => displayValue(r.values, c.name)),
       formatTimestamp(r.createdAt),
     ]),
   ];

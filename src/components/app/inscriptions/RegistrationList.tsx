@@ -8,22 +8,28 @@ import { useToast } from "@/components/app/shared/ToastProvider";
 import { MorphingModal } from "@/components/motion/morphing-modal";
 import { Button } from "@/components/ui/button";
 import {
-  inscriptionsPath,
   newRegistrationPath,
-  type RegistrationCategory,
-  type RegistrationKind,
+  REGISTRATION_CATEGORIES,
+  type RegistrationScope,
+  registrationPath,
 } from "@/lib/inscriptions/fields";
 import {
   deleteRegistration,
+  displayValue,
+  isScopeFull,
   listRegistrations,
   type Registration,
   registrationTitle,
+  scopeFullMessage,
 } from "@/lib/inscriptions/storage";
 
 type Entry = { registration: Registration; title: string };
 
-/** The registrations of one list, as cards with edit and delete actions, plus the button to add another one. */
-export function RegistrationList({ category, kind }: { category: RegistrationCategory; kind: RegistrationKind }) {
+/**
+ * The registrations of one list, as cards with edit and delete actions, plus the
+ * button to add another one (disabled once a quota of the list is full).
+ */
+export function RegistrationList({ scope }: { scope: RegistrationScope }) {
   const { toast } = useToast();
   // null until localStorage is read after mount, so the server markup stays stable.
   const [registrations, setRegistrations] = useState<Registration[] | null>(null);
@@ -31,10 +37,15 @@ export function RegistrationList({ category, kind }: { category: RegistrationCat
   const [pending, setPending] = useState<Entry | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
+  const { category, kind } = scope;
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setRegistrations(listRegistrations(category, kind));
+    setRegistrations(listRegistrations({ category, kind }));
   }, [category, kind]);
+
+  // Derived from the list in state, so deleting a registration frees its slot right away.
+  const full = registrations !== null && isScopeFull(scope, registrations);
+  const { summaryField } = REGISTRATION_CATEGORIES[category];
 
   // Titles are numbered by position, so they are computed once per render for the whole list.
   const entries: Entry[] = (registrations ?? []).map((registration, index) => ({
@@ -60,13 +71,32 @@ export function RegistrationList({ category, kind }: { category: RegistrationCat
 
   return (
     <>
-      <div className="mb-5">
-        <Button asChild variant="secondary" shape="pill" className="h-11 px-6">
-          <Link href={newRegistrationPath(category, kind)}>
-            <Plus aria-hidden />
-            Agregar una nueva inscripción
-          </Link>
-        </Button>
+      <div className="mb-5 space-y-2">
+        {full ? (
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              shape="pill"
+              className="h-11 px-6"
+              disabled
+              aria-describedby="registration-quota-full"
+            >
+              <Plus aria-hidden />
+              Agregar una nueva inscripción
+            </Button>
+            <p id="registration-quota-full" className="text-[13px] text-white/60">
+              {scopeFullMessage(scope)}
+            </p>
+          </>
+        ) : (
+          <Button asChild variant="secondary" shape="pill" className="h-11 px-6">
+            <Link href={newRegistrationPath(scope)}>
+              <Plus aria-hidden />
+              Agregar una nueva inscripción
+            </Link>
+          </Button>
+        )}
       </div>
 
       {registrations === null ? (
@@ -81,7 +111,8 @@ export function RegistrationList({ category, kind }: { category: RegistrationCat
             <RegistrationCard
               key={entry.registration.id}
               entry={entry}
-              href={inscriptionsPath(category, kind, entry.registration.id)}
+              href={registrationPath(scope, entry.registration.id)}
+              summary={displayValue(entry.registration.values, summaryField)}
               onRemove={askRemoval}
             />
           ))}
@@ -123,14 +154,17 @@ export function RegistrationList({ category, kind }: { category: RegistrationCat
 function RegistrationCard({
   entry,
   href,
+  summary,
   onRemove,
 }: {
   entry: Entry;
   href: string;
+  /** The category's summary field (cargo, guest types, staff profile), shown before the email. */
+  summary: string;
   onRemove: (entry: Entry) => void;
 }) {
   const { registration, title } = entry;
-  const detail = [registration.values.guestType, registration.values.email].filter(Boolean).join(" · ");
+  const detail = [summary, registration.values.email].filter(Boolean).join(" · ");
 
   return (
     <li className="relative flex h-full min-h-[148px] flex-col justify-between gap-6 rounded-xl border border-white/10 bg-[#0f0f10] p-4 transition-colors hover:border-white/25 sm:p-5">

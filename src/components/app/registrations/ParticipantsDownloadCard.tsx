@@ -21,7 +21,7 @@ function downloadFile(bytes: Uint8Array<ArrayBuffer>, filename: string, type: st
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-/** Admin right-rail card (light, to stand apart from the dark "Crea un nuevo perfil" above): exports every buyer and guest registration as an .xlsx file. */
+/** Admin right-rail card (light, to stand apart from the dark "Crea un nuevo perfil" above): exports every buyer, special guest and staff registration as an .xlsx file. */
 export function ParticipantsDownloadCard() {
   const { toast } = useToast();
 

@@ -16,15 +16,17 @@ import {
   type InscriptionOption,
 } from "@/lib/content/inscripciones";
 import {
+  categoryPath,
+  hasKinds,
   INSCRIPTIONS_PATH,
-  inscriptionsPath,
+  listPath,
   REGISTRATION_CATEGORIES,
   REGISTRATION_KINDS,
-  REGISTRATION_KINDS_ORDER,
   type RegistrationCategory,
-  type RegistrationKind,
+  type RegistrationScope,
   registrationListTitle,
 } from "@/lib/inscriptions/fields";
+import { cn } from "@/lib/utils";
 
 const SUBTITLE = "Encuentra toda la información relevante sobre tu participación en BFW";
 const ROOT_CRUMB: BreadcrumbItem = { label: "Inscripciones", href: INSCRIPTIONS_PATH };
@@ -33,7 +35,7 @@ const TITLE_CLASSNAME = "text-2xl font-medium leading-[1.1] tracking-[-0.01em] t
 /** Grid of link cards (whole card clickable), each with a title and a short description. */
 export function InscriptionOptionCards({ options }: { options: InscriptionOption[] }) {
   return (
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <ul className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2", options.length >= 3 && "lg:grid-cols-3")}>
       {options.map((option) => (
         <li
           key={option.href}
@@ -98,13 +100,13 @@ export function InscriptionsInfoPage() {
   );
 }
 
-/** `/inscripciones/{compradores|invitados}`: choose national or international. */
+/** `/inscripciones/{category}` of a category with kinds (e.g. compradores): choose national or international. */
 export function KindChoicePage({ category }: { category: RegistrationCategory }) {
-  const { title, description } = REGISTRATION_CATEGORIES[category];
-  const options: InscriptionOption[] = REGISTRATION_KINDS_ORDER.map((kind) => ({
+  const { title, description, kinds } = REGISTRATION_CATEGORIES[category];
+  const options: InscriptionOption[] = kinds.map((kind) => ({
     label: REGISTRATION_KINDS[kind].label,
     description: REGISTRATION_KINDS[kind].description,
-    href: inscriptionsPath(category, kind),
+    href: listPath({ category, kind }),
   }));
   return (
     <>
@@ -120,47 +122,43 @@ export function KindChoicePage({ category }: { category: RegistrationCategory })
   );
 }
 
-function listCrumbs(category: RegistrationCategory, kind: RegistrationKind): BreadcrumbItem[] {
+/** Root, then the kind choice page (categories with kinds only), then the list. */
+function listCrumbs(scope: RegistrationScope): BreadcrumbItem[] {
+  const { title } = REGISTRATION_CATEGORIES[scope.category];
   return [
     ROOT_CRUMB,
-    { label: REGISTRATION_CATEGORIES[category].title, href: inscriptionsPath(category) },
-    { label: registrationListTitle(category, kind), href: inscriptionsPath(category, kind) },
+    ...(hasKinds(scope.category) ? [{ label: title, href: categoryPath(scope.category) }] : []),
+    { label: registrationListTitle(scope), href: listPath(scope) },
   ];
 }
 
-/** `/inscripciones/{category}/{kind}`: every registration of that list. */
-export function RegistrationListPage({ category, kind }: { category: RegistrationCategory; kind: RegistrationKind }) {
+/** `/inscripciones/{category}[/{kind}]`: every registration of that list. */
+export function RegistrationListPage({ scope }: { scope: RegistrationScope }) {
+  // Categories with kinds explain themselves on the choice page; the others do it here.
+  const description = hasKinds(scope.category) ? null : REGISTRATION_CATEGORIES[scope.category].description;
   return (
     <>
-      <PageGreeting subtitle={SUBTITLE} breadcrumb={<Breadcrumb items={listCrumbs(category, kind)} />} />
+      <PageGreeting subtitle={SUBTITLE} breadcrumb={<Breadcrumb items={listCrumbs(scope)} />} />
       <section className="mt-[33px]">
-        <h1 className={`mb-5 ${TITLE_CLASSNAME}`}>{registrationListTitle(category, kind)}</h1>
-        <RegistrationList category={category} kind={kind} />
+        <header className="mb-5 space-y-2">
+          <h1 className={TITLE_CLASSNAME}>{registrationListTitle(scope)}</h1>
+          {description ? <p className="text-[13px] text-white/60">{description}</p> : null}
+        </header>
+        <RegistrationList scope={scope} />
       </section>
     </>
   );
 }
 
-/** `/inscripciones/{category}/{kind}/nueva` (no `id`) or `/inscripciones/{category}/{kind}/{id}`. */
-export function RegistrationFormPage({
-  category,
-  kind,
-  id,
-}: {
-  category: RegistrationCategory;
-  kind: RegistrationKind;
-  id?: string;
-}) {
+/** `/inscripciones/{category}[/{kind}]/nueva` (no `id`) or `/inscripciones/{category}[/{kind}]/{id}`. */
+export function RegistrationFormPage({ scope, id }: { scope: RegistrationScope; id?: string }) {
   const current = id === undefined ? "Nueva inscripción" : "Inscripción";
   return (
     <>
-      <PageGreeting
-        subtitle={SUBTITLE}
-        breadcrumb={<Breadcrumb items={[...listCrumbs(category, kind), { label: current }]} />}
-      />
+      <PageGreeting subtitle={SUBTITLE} breadcrumb={<Breadcrumb items={[...listCrumbs(scope), { label: current }]} />} />
       <div className="mt-[33px]">
         {/* Keyed so moving from /nueva to the saved registration's URL starts from fresh state. */}
-        <RegistrationForm key={id ?? "new"} category={category} kind={kind} id={id} />
+        <RegistrationForm key={id ?? "new"} scope={scope} id={id} />
       </div>
     </>
   );

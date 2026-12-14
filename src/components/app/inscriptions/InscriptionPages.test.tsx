@@ -35,7 +35,7 @@ describe("Inscripciones pages", () => {
     vi.useRealTimers();
   });
 
-  it("shows the info and the two registration options inside the /inscripciones page", () => {
+  it("shows the info and the three registration options inside the /inscripciones page", () => {
     vi.useFakeTimers();
     withProviders(<InscriptionsInfoPage />);
     // The post waits for the brand loader before revealing itself.
@@ -46,7 +46,8 @@ describe("Inscripciones pages", () => {
     const options = within(screen.getByRole("region", { name: "Elige el tipo de inscripción" }));
     expect(options.getAllByRole("link").map((l) => [l.textContent, l.getAttribute("href")])).toEqual([
       ["Compradores", "/inscripciones/compradores"],
-      ["Invitados", "/inscripciones/invitados"],
+      ["Invitados especiales", "/inscripciones/invitados-especiales"],
+      ["Equipo de trabajo", "/inscripciones/equipo-de-trabajo"],
     ]);
     expect(screen.queryByText(/ARTBO/)).toBeNull();
   });
@@ -61,24 +62,33 @@ describe("Inscripciones pages", () => {
     ]);
   });
 
-  it("lets guests choose between Nacional and Internacional", () => {
-    withProviders(<KindChoicePage category="guest" />);
-    expect(screen.getByRole("heading", { level: 1, name: "Invitados" })).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: /^(Nacional|Internacional)$/ }).map((l) => l.getAttribute("href"))).toEqual([
-      "/inscripciones/invitados/nacionales",
-      "/inscripciones/invitados/internacionales",
-    ]);
+  it("titles a buyer list page and links its breadcrumb back through the choice page", () => {
+    withProviders(<RegistrationListPage scope={{ category: "buyer", kind: "international" }} />);
+    expect(screen.getByRole("heading", { level: 1, name: "Compradores internacionales" })).toBeTruthy();
+    expect(crumbs()).toEqual(["Inscripciones", "Compradores", "Compradores internacionales"]);
+    expect(screen.getByRole("link", { name: "Compradores" }).getAttribute("href")).toBe("/inscripciones/compradores");
   });
 
-  it("titles a list page and links its breadcrumb back through the choice page", () => {
-    withProviders(<RegistrationListPage category="guest" kind="international" />);
-    expect(screen.getByRole("heading", { level: 1, name: "Invitados internacionales" })).toBeTruthy();
-    expect(crumbs()).toEqual(["Inscripciones", "Invitados", "Invitados internacionales"]);
-    expect(screen.getByRole("link", { name: "Invitados" }).getAttribute("href")).toBe("/inscripciones/invitados");
+  it("opens the special guest list straight from Inscripciones, with no kind step", () => {
+    withProviders(<RegistrationListPage scope={{ category: "specialGuest" }} />);
+    expect(screen.getByRole("heading", { level: 1, name: "Invitados especiales" })).toBeTruthy();
+    expect(crumbs()).toEqual(["Inscripciones", "Invitados especiales"]);
   });
 
-  it("collapses the form page's four-level trail into a Volver link to its list", () => {
-    withProviders(<RegistrationFormPage category="buyer" kind="national" />);
+  it("explains the staff quota on the staff list", () => {
+    withProviders(<RegistrationListPage scope={{ category: "staff" }} />);
+    expect(screen.getByRole("heading", { level: 1, name: "Equipo de trabajo" })).toBeTruthy();
+    expect(screen.getByText(/hasta 3 con perfil Diseñador y 2 con perfil Servicios/)).toBeTruthy();
+  });
+
+  it("shows the full trail of a single-form registration page", () => {
+    withProviders(<RegistrationFormPage scope={{ category: "staff" }} />);
+    expect(crumbs()).toEqual(["Inscripciones", "Equipo de trabajo", "Nueva inscripción"]);
+    expect(screen.getByRole("link", { name: "Equipo de trabajo" }).getAttribute("href")).toBe("/inscripciones/equipo-de-trabajo");
+  });
+
+  it("collapses the buyer form page's four-level trail into a Volver link to its list", () => {
+    withProviders(<RegistrationFormPage scope={{ category: "buyer", kind: "national" }} />);
     expect(screen.queryByRole("navigation", { name: "Ruta de navegación" })).toBeNull();
     expect(screen.getByRole("link", { name: "Volver" }).getAttribute("href")).toBe(
       "/inscripciones/compradores/nacionales",

@@ -28,10 +28,11 @@ describe("Inscripciones content", () => {
     expect(text.some((t) => /pendiente/i.test(t))).toBe(true);
   });
 
-  it("offers two registration options for now, Compradores then Invitados, each with a description", () => {
+  it("offers three registration options: Compradores, Invitados especiales and Equipo de trabajo, each with a description", () => {
     expect(INSCRIPCIONES_OPTIONS.map((o) => [o.label, o.href])).toEqual([
       ["Compradores", "/inscripciones/compradores"],
-      ["Invitados", "/inscripciones/invitados"],
+      ["Invitados especiales", "/inscripciones/invitados-especiales"],
+      ["Equipo de trabajo", "/inscripciones/equipo-de-trabajo"],
     ]);
     for (const option of INSCRIPCIONES_OPTIONS) expect(option.description.length).toBeGreaterThan(0);
   });

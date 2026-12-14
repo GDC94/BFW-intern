@@ -48,26 +48,36 @@ describe("ParticipantsDownloadCard", () => {
     expect(screen.getByRole("button", { name: "Descargar" }).className).toContain("bg-black");
   });
 
-  it("downloads an xlsx with every buyer and guest registration", async () => {
-    saveRegistration("buyer", "national", {
-      galleryName: "Galería Sur",
-      fullName: "Ana Gómez",
-      documentType: "Pasaporte",
-      documentNumber: "AB123",
-      city: "Medellín",
-      address: "Calle 1",
-      email: "ana@example.com",
-      phone: "+57 300",
-    });
-    saveRegistration("guest", "international", {
-      galleryName: "Galería Sur",
-      fullName: "John Doe",
-      countryCity: "España, Madrid",
-      email: "john@example.com",
-      phoneWithCountryCode: "+34 600",
-      language: "Inglés",
-      guestType: "Influencer",
-    });
+  it("downloads an xlsx with every buyer, special guest and staff registration", async () => {
+    saveRegistration(
+      { category: "buyer", kind: "national" },
+      {
+        accountName: "Dover Street Market",
+        fullName: "Ana Gómez",
+        jobTitle: "Head Buyer",
+        email: "ana@example.com",
+        phone: "+57 300",
+        buyerRelationship: ["Tienen conversaciones en curso", "Tienen negociaciones en curso"],
+      },
+    );
+    saveRegistration(
+      { category: "specialGuest" },
+      {
+        guestTypes: ["Periodista especializado"],
+        fullName: "John Doe",
+        guestProfile: "Editor",
+        website: "https://john.example.com",
+        instagram: "@john",
+        email: "john@example.com",
+        phoneWithCountryCode: "+34 600",
+        language: "Inglés",
+        guestRelationship: ["Acercamientos en curso"],
+      },
+    );
+    saveRegistration(
+      { category: "staff" },
+      { staffProfile: "Servicios", fullName: "Pía Ruiz", jobTitle: "Producción", email: "pia@example.com", phone: "+57 301" },
+    );
     renderCard();
     fireEvent.click(screen.getByRole("button", { name: "Descargar" }));
 
@@ -80,11 +90,18 @@ describe("ParticipantsDownloadCard", () => {
     for (const cell of [
       "Categoría",
       "Tipo de invitado",
+      "Nombre de la cuenta",
+      "Cargo",
+      "Su relación con este comprador",
+      "Perfil de la persona",
       "Comprador",
-      "Invitado",
-      "Influencer",
+      "Invitado especial",
+      "Equipo de trabajo",
+      "Periodista especializado",
+      "Tienen conversaciones en curso, Tienen negociaciones en curso",
       "Ana Gómez",
       "John Doe",
+      "Pía Ruiz",
       "Idioma preferido para la comunicación",
       "Inglés",
     ]) {
