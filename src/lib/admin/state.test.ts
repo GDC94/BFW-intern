@@ -5,7 +5,7 @@ import type { ParticipantInput } from "./types";
 
 const input: ParticipantInput = {
   fullName: "Nuevo Participante",
-  type: "Editorial",
+  type: "Diseñadores",
   event: "BFW",
   email: "nuevo@x.test",
   institution: "Editorial Nueva",

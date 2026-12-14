@@ -36,7 +36,7 @@ const INPUT_CLASSNAMES = {
 const PLACEHOLDERS = {
   fullName: "Nombre y apellido",
   email: "nombre@correo.com",
-  institution: "Nombre de la institución",
+  institution: "Nombre de la marca o diseñador",
   city: "Ciudad",
   country: "País",
   password: "Mínimo 8 caracteres",
@@ -167,7 +167,7 @@ export function ParticipantForm({ mode, initialValues, onSubmit }: Props) {
           error={visible("event")}
           onChange={(next) => set("event", next as ParticipantFormValues["event"])}
         />
-        {textField("institution", "Nombre de la institución")}
+        {textField("institution", "Nombre de la marca o diseñador")}
         {textField("city", "Ciudad")}
         {textField("country", "País")}
         {/* Keeps the two password fields side by side. */}

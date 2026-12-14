@@ -3,20 +3,20 @@ import { FOLDER_DEFS } from "@/lib/files/folders";
 
 /** Fictional participants. Names, emails (.test) and phones are made up. */
 export const SEED_PARTICIPANTS: Participant[] = [
-  { id: "p-01", fullName: "Valentina Ospina Duarte", type: "Galería", event: "BFW", email: "valentina@galeria-umbral.test", institution: "Galería Umbral", phone: "57 301 555 0101", city: "Bogotá", country: "Colombia" },
-  { id: "p-02", fullName: "Andrés Felipe Caicedo", type: "Galería", event: "BFW", email: "andres@arteviva.test", institution: "Arte Viva", phone: "57 302 555 0102", city: "Medellín", country: "Colombia" },
-  { id: "p-03", fullName: "Mariana Restrepo Gil", type: "Institución", event: "BFWeekend", email: "mariana@museo-rio.test", institution: "Museo del Río", phone: "57 310 555 0103", city: "Cali", country: "Colombia" },
-  { id: "p-04", fullName: "Camilo Barrera Vélez", type: "Editorial", event: "BFW", email: "camilo@tintaycal.test", institution: "Editorial Tinta y Cal", phone: "57 311 555 0104", city: "Bogotá", country: "Colombia" },
-  { id: "p-05", fullName: "Luciana Herrera Mejía", type: "Artista Artecámara", event: "BFWeekend", email: "luciana@estudio-herrera.test", institution: "Estudio Herrera", phone: "57 312 555 0105", city: "Cartagena", country: "Colombia" },
-  { id: "p-06", fullName: "Sofía Montoya Arango", type: "Galería", event: "BFWeekend", email: "sofia@sala-norte.test", institution: "Sala Norte", phone: "57 313 555 0106", city: "Barranquilla", country: "Colombia" },
-  { id: "p-07", fullName: "Julián Torres Pineda", type: "Institución", event: "BFW", email: "julian@fundacion-alba.test", institution: "Fundación Alba", phone: "57 314 555 0107", city: "Bucaramanga", country: "Colombia" },
-  { id: "p-08", fullName: "Daniela Vargas Soto", type: "Editorial", event: "BFWeekend", email: "daniela@papel-sur.test", institution: "Papel Sur Ediciones", phone: "57 315 555 0108", city: "Pereira", country: "Colombia" },
-  { id: "p-09", fullName: "Esteban Quintero Lara", type: "Artista Artecámara", event: "BFW", email: "esteban@quintero-taller.test", institution: "Taller Quintero", phone: "57 316 555 0109", city: "Manizales", country: "Colombia" },
-  { id: "p-10", fullName: "Isabella Cárdenas Ruiz", type: "Galería", event: "BFW", email: "isabella@casa-lumbre.test", institution: "Casa Lumbre", phone: "57 317 555 0110", city: "Bogotá", country: "Colombia" },
-  { id: "p-11", fullName: "Tomás Echeverri Nieto", type: "Institución", event: "BFWeekend", email: "tomas@centro-faro.test", institution: "Centro Cultural Faro", phone: "57 318 555 0111", city: "Medellín", country: "Colombia" },
-  { id: "p-12", fullName: "Paula Andrea Zapata", type: "Artista Artecámara", event: "BFWeekend", email: "paula@zapata-obra.test", institution: "Zapata Obra", phone: "57 319 555 0112", city: "Santa Marta", country: "Colombia" },
-  { id: "p-13", fullName: "Nicolás Bermúdez Acosta", type: "Galería", event: "BFWeekend", email: "nicolas@galeria-cobre.test", institution: "Galería Cobre", phone: "57 320 555 0113", city: "Cúcuta", country: "Colombia" },
-  { id: "p-14", fullName: "Gabriela Londoño Pardo", type: "Editorial", event: "BFW", email: "gabriela@libros-aire.test", institution: "Libros al Aire", phone: "57 321 555 0114", city: "Cali", country: "Colombia" },
+  { id: "p-01", fullName: "Valentina Ospina Duarte", type: "Marcas", event: "BFW", email: "valentina@galeria-umbral.test", institution: "Galería Umbral", phone: "57 301 555 0101", city: "Bogotá", country: "Colombia" },
+  { id: "p-02", fullName: "Andrés Felipe Caicedo", type: "Marcas", event: "BFW", email: "andres@arteviva.test", institution: "Arte Viva", phone: "57 302 555 0102", city: "Medellín", country: "Colombia" },
+  { id: "p-03", fullName: "Mariana Restrepo Gil", type: "Marcas", event: "BFWeekend", email: "mariana@museo-rio.test", institution: "Museo del Río", phone: "57 310 555 0103", city: "Cali", country: "Colombia" },
+  { id: "p-04", fullName: "Camilo Barrera Vélez", type: "Marcas", event: "BFW", email: "camilo@tintaycal.test", institution: "Editorial Tinta y Cal", phone: "57 311 555 0104", city: "Bogotá", country: "Colombia" },
+  { id: "p-05", fullName: "Luciana Herrera Mejía", type: "Diseñadores", event: "BFWeekend", email: "luciana@estudio-herrera.test", institution: "Estudio Herrera", phone: "57 312 555 0105", city: "Cartagena", country: "Colombia" },
+  { id: "p-06", fullName: "Sofía Montoya Arango", type: "Marcas", event: "BFWeekend", email: "sofia@sala-norte.test", institution: "Sala Norte", phone: "57 313 555 0106", city: "Barranquilla", country: "Colombia" },
+  { id: "p-07", fullName: "Julián Torres Pineda", type: "Marcas", event: "BFW", email: "julian@fundacion-alba.test", institution: "Fundación Alba", phone: "57 314 555 0107", city: "Bucaramanga", country: "Colombia" },
+  { id: "p-08", fullName: "Daniela Vargas Soto", type: "Marcas", event: "BFWeekend", email: "daniela@papel-sur.test", institution: "Papel Sur Ediciones", phone: "57 315 555 0108", city: "Pereira", country: "Colombia" },
+  { id: "p-09", fullName: "Esteban Quintero Lara", type: "Diseñadores", event: "BFW", email: "esteban@quintero-taller.test", institution: "Taller Quintero", phone: "57 316 555 0109", city: "Manizales", country: "Colombia" },
+  { id: "p-10", fullName: "Isabella Cárdenas Ruiz", type: "Marcas", event: "BFW", email: "isabella@casa-lumbre.test", institution: "Casa Lumbre", phone: "57 317 555 0110", city: "Bogotá", country: "Colombia" },
+  { id: "p-11", fullName: "Tomás Echeverri Nieto", type: "Marcas", event: "BFWeekend", email: "tomas@centro-faro.test", institution: "Centro Cultural Faro", phone: "57 318 555 0111", city: "Medellín", country: "Colombia" },
+  { id: "p-12", fullName: "Paula Andrea Zapata", type: "Diseñadores", event: "BFWeekend", email: "paula@zapata-obra.test", institution: "Zapata Obra", phone: "57 319 555 0112", city: "Santa Marta", country: "Colombia" },
+  { id: "p-13", fullName: "Nicolás Bermúdez Acosta", type: "Marcas", event: "BFWeekend", email: "nicolas@galeria-cobre.test", institution: "Galería Cobre", phone: "57 320 555 0113", city: "Cúcuta", country: "Colombia" },
+  { id: "p-14", fullName: "Gabriela Londoño Pardo", type: "Marcas", event: "BFW", email: "gabriela@libros-aire.test", institution: "Libros al Aire", phone: "57 321 555 0114", city: "Cali", country: "Colombia" },
 ];
 
 /** Starting catalog: one requirement per seed folder, id == folder key. */

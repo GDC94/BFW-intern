@@ -28,7 +28,7 @@ const stored = (id: string, extra: object = {}) => ({
 const participant = (id: string, fullName: string) => ({
   id,
   fullName,
-  type: "Galería",
+  type: "Marcas",
   event: "BFW",
   email: "a@b.c",
   institution: "X",

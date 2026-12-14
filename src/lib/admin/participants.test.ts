@@ -13,9 +13,9 @@ const base: Omit<Participant, "id" | "type" | "event"> = {
 };
 
 const list: Participant[] = [
-  { ...base, id: "1", type: "Galería", event: "BFW" },
-  { ...base, id: "2", type: "Galería", event: "BFWeekend" },
-  { ...base, id: "3", type: "Editorial", event: "BFW" },
+  { ...base, id: "1", type: "Marcas", event: "BFW" },
+  { ...base, id: "2", type: "Marcas", event: "BFWeekend" },
+  { ...base, id: "3", type: "Diseñadores", event: "BFW" },
 ];
 
 describe("filterParticipants", () => {
@@ -23,24 +23,24 @@ describe("filterParticipants", () => {
     expect(filterParticipants(list, NO_FILTERS)).toHaveLength(3);
   });
   it("filters by type", () => {
-    expect(filterParticipants(list, { type: "Galería", event: null }).map((p) => p.id)).toEqual(["1", "2"]);
+    expect(filterParticipants(list, { type: "Marcas", event: null }).map((p) => p.id)).toEqual(["1", "2"]);
   });
   it("filters by event", () => {
     expect(filterParticipants(list, { type: null, event: "BFW" }).map((p) => p.id)).toEqual(["1", "3"]);
   });
   it("combines type and event", () => {
-    expect(filterParticipants(list, { type: "Galería", event: "BFW" }).map((p) => p.id)).toEqual(["1"]);
+    expect(filterParticipants(list, { type: "Marcas", event: "BFW" }).map((p) => p.id)).toEqual(["1"]);
   });
 });
 
 describe("hasActiveFilters", () => {
   it("is false when both are null", () => expect(hasActiveFilters(NO_FILTERS)).toBe(false));
-  it("is true when any is set", () => expect(hasActiveFilters({ type: "Galería", event: null })).toBe(true));
+  it("is true when any is set", () => expect(hasActiveFilters({ type: "Marcas", event: null })).toBe(true));
 });
 
 describe("buildParticipant", () => {
   it("trims text fields and attaches the id", () => {
-    const p = buildParticipant({ ...base, fullName: "  Ana López ", type: "Galería", event: "BFW" }, "p-9");
+    const p = buildParticipant({ ...base, fullName: "  Ana López ", type: "Marcas", event: "BFW" }, "p-9");
     expect(p.id).toBe("p-9");
     expect(p.fullName).toBe("Ana López");
   });

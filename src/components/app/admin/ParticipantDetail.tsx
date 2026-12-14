@@ -76,7 +76,7 @@ function ProfileTab({ participant }: { participant: Participant }) {
       {/* Two rows of up to three columns: 245px and 224px column pitch in Paper. */}
       <div className="mt-5 grid grid-cols-1 gap-x-[50px] gap-y-4 sm:grid-cols-2 md:grid-cols-[195px_174px_174px]">
         <DetailField label="Correo" value={participant.email} />
-        <DetailField label="Nombre de la institución" value={participant.institution} />
+        <DetailField label="Nombre de la marca o diseñador" value={participant.institution} />
         <div aria-hidden className="hidden md:block" />
         <DetailField label="Teléfono" value={participant.phone} />
         <DetailField label="Ciudad" value={participant.city} />

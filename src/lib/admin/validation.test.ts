@@ -5,7 +5,7 @@ import { EMPTY_FORM, validateParticipantForm, type ParticipantFormValues } from 
 const valid: ParticipantFormValues = {
   ...EMPTY_FORM,
   fullName: "Ana López",
-  type: "Galería",
+  type: "Marcas",
   event: "BFW",
   email: "ana@galeria.test",
   password: "clave-segura",
