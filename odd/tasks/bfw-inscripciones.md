@@ -17,8 +17,8 @@ Branch: `feat/bfw-inscripciones` (baseline `2f177eb`). Delivery: ask-on-risk. Te
 
 | ID | Specs | Route | Status | Commit |
 |----|-------|-------|--------|--------|
-| T1 | S7 | inline (parallel with T2, disjoint surfaces) | in progress | - |
-| T2 | S1-S6 | delegated writer (parallel units + standing user delegation rule) | in progress | - |
+| T1 | S7 | inline (parallel with T2, disjoint surfaces) | done | b9fc35c |
+| T2 | S1-S6 | delegated writer (parallel units + standing user delegation rule) | done | 471af35 |
 
 ## Log
 
@@ -26,3 +26,4 @@ Branch: `feat/bfw-inscripciones` (baseline `2f177eb`). Delivery: ask-on-risk. Te
 - L2 (2026-12-14, user): "primero vamos a hacer algunos cambios: Revisalos aca/Users/gdc/Downloads/AREA\ PRIVADA\ BFW.docx" (doc text quoted in S1-S6).
 - L3 (2026-12-14, user): "por ahora son solo dos. Quiza luego agregamos otra. En cuanto al logo de BFW, aqui esta /Users/gdc/Desktop/Group\ 163261.svg"
 - L4: Deferred, not in scope yet: localStorage keys keep the `artbo:*` prefix; admin event values ("ARTBO Feria", "Fin de Semana ARTBO"), favicons, info-page copy and image are ARTBO content pending BFW material. Engram mirror pending (Engram tools unavailable this session).
+- L5 (2026-12-14): T1+T2 verified: `tsc --noEmit` exit 0; `vitest run` 40 files / 299 tests passed; eslint clean; `next build` exit 0 (writer). Browser check on dev: nav "Inscripciones"/"Documentos de BFW", in-page Compradores/Invitados options, empty list + "Agregar una nueva inscripción" -> `.../nueva`, guest form shows "Tipo de invitado". Known cosmetic gap: guest forms reuse buyer placeholder labels ("Nombre completo del comprador"), pending real fields (S6). Risk: none (new storage key `bfw:registrations:v1`, no existing BFW data). Next: real form fields, BFW info copy/image, favicons, admin event names.
