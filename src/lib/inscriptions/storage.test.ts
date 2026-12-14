@@ -317,6 +317,37 @@ describe("registrations storage", () => {
     expect(listRegistrations(BUYER_NATIONAL)).toHaveLength(2);
   });
 
+  it("skips only the malformed records and keeps the valid ones", () => {
+    const valid = {
+      id: "old-buyer",
+      category: "buyer",
+      kind: "international",
+      values: { galleryName: "Gal Norte", fullName: "John", phoneWithCountryCode: "+34", language: "Inglés" },
+      createdAt: "2026-12-02T10:00:00.000Z",
+      updatedAt: "2026-12-02T10:00:00.000Z",
+    };
+    window.localStorage.setItem(
+      REGISTRATIONS_KEY,
+      JSON.stringify([{ id: 5 }, null, "x", { ...valid, values: { ...valid.values, phone: 7 } }]),
+    );
+    const all = readRegistrations();
+    expect(all.map((r) => r.id)).toEqual(["old-buyer"]);
+    expect(all[0].values).toEqual({
+      accountName: "Gal Norte",
+      fullName: "John",
+      phoneWithCountryCode: "+34",
+      language: "Inglés",
+    });
+  });
+
+  it("rejects moving an existing staff member into a full profile", () => {
+    const first = saveRegistration(STAFF, staff("Diseñador", "D1"))!;
+    saveRegistration(STAFF, staff("Servicios", "S1"));
+    saveRegistration(STAFF, staff("Servicios", "S2"));
+    expect(saveRegistration(STAFF, staff("Servicios", "D1"), first.id)).toBeNull();
+    expect(getRegistration(STAFF, first.id)?.values.staffProfile).toBe("Diseñador");
+  });
+
   it("explains why a field is invalid", () => {
     expect(fieldError(BUYER_NATIONAL, "fullName", "  ")).toBe("Completa este campo");
     expect(fieldError(BUYER_NATIONAL, "email", "ana.example.com")).toBe("Ingresa un correo válido");
