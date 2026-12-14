@@ -6,7 +6,7 @@ export default function AdminPage() {
     <>
       <PageGreeting
         name="Admin"
-        subtitle="Gestiona todos los participantes de ARTBO Feria y Fin de Semana ARTBO"
+        subtitle="Gestiona todos los participantes de BFW"
       />
       <AdminHome />
     </>

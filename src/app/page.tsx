@@ -6,7 +6,7 @@ export default function HomePage() {
   const articles = listArticles();
   return (
     <>
-      <PageGreeting subtitle="Encuentra toda la información relevante sobre tu participación en ARTBO" />
+      <PageGreeting subtitle="Encuentra toda la información relevante sobre tu participación en BFW" />
       <section aria-labelledby="articulos" className="pt-6 lg:pt-[33px]">
         <h2 id="articulos" className="text-2xl font-medium text-white sm:text-3xl">
           Información y fechas

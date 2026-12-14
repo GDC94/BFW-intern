@@ -20,7 +20,7 @@ export const MOCK_BRAND = {
   description: "Galería de arte contemporáneo con sede en Bogotá.",
 };
 
-export const CONTACT_EMAIL = "hola@artbo-intern.test";
+export const CONTACT_EMAIL = "hola@bfw-intern.test";
 
 export const JOB_FUNCTIONS = [
   { value: "marketing", label: "Marketing" },

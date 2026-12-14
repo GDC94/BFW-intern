@@ -6,7 +6,7 @@ export function AdminCreateCard() {
     <SupportCard
       variant="dark"
       title="Crea un nuevo perfil"
-      description="Si llegó alguien nuevo al equipo, créale un perfil e intégralo dentro de ARTBO."
+      description="Si llegó alguien nuevo al equipo, créale un perfil e intégralo dentro de BFW."
       action={{ label: "Crear nuevo perfil", href: "/admin/participantes/nuevo" }}
     />
   );

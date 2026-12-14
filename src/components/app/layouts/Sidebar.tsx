@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { X } from "lucide-react";
 
 import { HoverHighlight } from "@/components/app/shared/HoverHighlight";
-import { ArtboLogo } from "@/components/brand/artbo-logo";
+import { BfwLogo } from "@/components/brand/bfw-logo";
 import { cn } from "@/lib/utils";
 import { getNavItems, isAdminPath, isNavItemActive } from "./nav";
 
@@ -53,7 +53,7 @@ export function Sidebar({ open, onClose }: Props) {
       >
         <div className="flex h-14 items-center justify-between lg:hidden">
           <Link href={isAdminPath(pathname) ? "/admin" : "/"} onClick={onClose} aria-label="Inicio">
-            <ArtboLogo className="h-5 w-auto" />
+            <BfwLogo className="h-8 w-auto" />
           </Link>
           <button
             ref={closeRef}

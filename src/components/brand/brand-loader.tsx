@@ -3,16 +3,16 @@
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
-import { ArtboLogo } from "@/components/brand/artbo-logo";
+import { BfwLogo } from "@/components/brand/bfw-logo";
 
 const noopSubscribe = () => () => {};
 
 /**
- * ARTBO wordmark that fills left-to-right over a dimmed copy of itself, centered on the viewport.
+ * BFW wordmark that fills left-to-right over a dimmed copy of itself, centered on the viewport.
  * Portaled to `body`: the route wrapper animates `transform`, which would otherwise make
  * `position: fixed` resolve against that wrapper instead of the viewport.
  */
-export function ArtboLoader() {
+export function BrandLoader() {
   const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
   if (!isClient) return null;
 
@@ -24,8 +24,8 @@ export function ArtboLoader() {
     >
       <span className="sr-only">Cargando…</span>
       <div aria-hidden className="relative w-[140px]">
-        <ArtboLogo className="block h-auto w-full opacity-15" />
-        <ArtboLogo className="artbo-loader-fill absolute inset-0 block h-auto w-full" />
+        <BfwLogo className="block h-auto w-full opacity-15" />
+        <BfwLogo className="brand-loader-fill absolute inset-0 block h-auto w-full" />
       </div>
     </div>,
     document.body,

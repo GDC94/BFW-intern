@@ -23,7 +23,7 @@ export default async function ArticlePage({ params }: PageProps<"/articulos/[slu
   return (
     <ArticleReveal>
       <PageGreeting
-        subtitle="Encuentra toda la información relevante sobre tu participación en ARTBO"
+        subtitle="Encuentra toda la información relevante sobre tu participación en BFW"
         breadcrumb={<Breadcrumb items={[{ label: "Información y fechas", href: "/" }, { label: article.title }]} />}
       />
 

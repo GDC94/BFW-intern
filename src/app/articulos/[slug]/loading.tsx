@@ -1,5 +1,5 @@
-import { ArtboLoader } from "@/components/brand/artbo-loader";
+import { BrandLoader } from "@/components/brand/brand-loader";
 
 export default function ArticleLoading() {
-  return <ArtboLoader />;
+  return <BrandLoader />;
 }

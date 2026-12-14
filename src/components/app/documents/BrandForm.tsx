@@ -28,7 +28,7 @@ export type EmptyFolders = { title: string; hint: string };
 
 const PARTICIPANT_EMPTY: EmptyFolders = {
   title: "Todavía no tienes carpetas habilitadas",
-  hint: "Cuando el equipo de ARTBO habilite una, aparecerá aquí.",
+  hint: "Cuando el equipo de BFW habilite una, aparecerá aquí.",
 };
 
 type DraftProps = {

@@ -179,8 +179,8 @@ button.apple-underline-draw {
   }
 }
 
-/* ARTBO loader: wordmark fills left-to-right, held briefly at full. */
-@keyframes artbo-loader-fill {
+/* Brand loader: wordmark fills left-to-right, held briefly at full. */
+@keyframes brand-loader-fill {
   from {
     clip-path: inset(0 100% 0 0);
   }
@@ -189,11 +189,11 @@ button.apple-underline-draw {
     clip-path: inset(0 0 0 0);
   }
 }
-.artbo-loader-fill {
-  animation: artbo-loader-fill 1.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+.brand-loader-fill {
+  animation: brand-loader-fill 1.2s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .artbo-loader-fill {
+  .brand-loader-fill {
     animation: none;
     clip-path: inset(0 0 0 0);
   }

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Check, Menu } from "lucide-react";
 
 import { NotificationsBell } from "@/components/app/notifications/NotificationsBell";
-import { ArtboLogo } from "@/components/brand/artbo-logo";
+import { BfwLogo } from "@/components/brand/bfw-logo";
 import { Popover } from "@/components/ui/popover";
 import { getInitials } from "@/lib/profile/initials";
 import { useProfile } from "@/lib/profile/store";
@@ -40,8 +40,8 @@ export function Topbar({ onMenuToggle }: Props) {
         >
           <Menu className="size-5" />
         </button>
-        <Link href={admin ? "/admin" : "/"} aria-label="ARTBO, inicio" className="flex items-center">
-          <ArtboLogo className="h-[35px] w-[125px] shrink-0" />
+        <Link href={admin ? "/admin" : "/"} aria-label="BFW, inicio" className="flex items-center">
+          <BfwLogo className="h-[44px] w-auto shrink-0" />
         </Link>
       </div>
       <div className="flex items-center gap-1 lg:gap-2">

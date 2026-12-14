@@ -2,12 +2,12 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 
-import { ArtboLoader } from "@/components/brand/artbo-loader";
+import { BrandLoader } from "@/components/brand/brand-loader";
 
-/** Matches one full `artbo-loader-fill` sweep so the logo completes before the post appears. */
+/** Matches one full `brand-loader-fill` sweep so the logo completes before the post appears. */
 const LOADER_DURATION_MS = 1200;
 
-/** Shows the ARTBO loader on entry, then reveals the post. */
+/** Shows the brand loader on entry, then reveals the post. */
 export function ArticleReveal({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
@@ -16,6 +16,6 @@ export function ArticleReveal({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, []);
 
-  if (!ready) return <ArtboLoader />;
+  if (!ready) return <BrandLoader />;
   return <div className="page-enter">{children}</div>;
 }

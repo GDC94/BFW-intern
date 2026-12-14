@@ -87,7 +87,7 @@ export function AdminHome() {
         {/* Fixed layout: column widths come from the <colgroup>, never from the rows,
             so filtering or long values can't resize them (long text truncates). */}
         <table className="w-full min-w-[860px] table-fixed border-collapse text-left text-[13px] text-white">
-          <caption className="sr-only">Participantes de ARTBO Feria y Fin de Semana ARTBO</caption>
+          <caption className="sr-only">Participantes de BFW</caption>
           <colgroup>
             <col />
             <col className="w-[170px]" />
