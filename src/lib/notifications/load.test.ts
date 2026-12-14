@@ -29,7 +29,7 @@ const participant = (id: string, fullName: string) => ({
   id,
   fullName,
   type: "Galería",
-  event: "ARTBO Feria",
+  event: "BFW",
   email: "a@b.c",
   institution: "X",
   phone: "1",

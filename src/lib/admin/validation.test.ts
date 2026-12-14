@@ -6,7 +6,7 @@ const valid: ParticipantFormValues = {
   ...EMPTY_FORM,
   fullName: "Ana López",
   type: "Galería",
-  event: "ARTBO Feria",
+  event: "BFW",
   email: "ana@galeria.test",
   password: "clave-segura",
   confirmPassword: "clave-segura",

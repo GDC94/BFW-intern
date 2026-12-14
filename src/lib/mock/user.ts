@@ -17,7 +17,7 @@ export const MOCK_USER: MockUser = {
 
 export const MOCK_BRAND = {
   name: "Atelier Hilo Norte",
-  description: "Galería de arte contemporáneo con sede en Bogotá.",
+  description: "Marca de moda de autor con sede en Bogotá.",
 };
 
 export const CONTACT_EMAIL = "hola@bfw-intern.test";

@@ -6,7 +6,7 @@ export default function AdminPage() {
     <>
       <PageGreeting
         name="Admin"
-        subtitle="Gestiona todos los participantes de BFW"
+        subtitle="Gestiona todos los participantes de BFW y BFWeekend"
       />
       <AdminHome />
     </>

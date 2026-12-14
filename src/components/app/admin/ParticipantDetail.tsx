@@ -118,7 +118,7 @@ export function ParticipantDetail({ id }: { id: string }) {
     <>
       <PageGreeting
         name="Admin"
-        subtitle="Gestiona todos los participantes de BFW"
+        subtitle="Gestiona todos los participantes de BFW y BFWeekend"
         breadcrumb={
           <Breadcrumb items={[{ label: "Participantes", href: "/admin" }, { label: participant.fullName }]} />
         }

@@ -1,5 +1,5 @@
 export const PARTICIPANT_TYPES = ["Galería", "Institución", "Editorial", "Artista Artecámara"] as const;
-export const PARTICIPANT_EVENTS = ["ARTBO Feria", "Fin de Semana ARTBO"] as const;
+export const PARTICIPANT_EVENTS = ["BFW", "BFWeekend"] as const;
 
 export type ParticipantType = (typeof PARTICIPANT_TYPES)[number];
 export type ParticipantEvent = (typeof PARTICIPANT_EVENTS)[number];
