@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import {
@@ -19,77 +21,118 @@ import { Input } from "@/components/ui/input";
 import {
   GALLERY_FIELDS,
   GALLERY_SECTION,
-  NOMINEE_KINDS,
-  type NomineeField,
-  type NomineeFieldName,
-  type NomineeKind,
-  type NomineeSlot,
-  type NomineeValues,
-  slotLabel,
-} from "@/lib/nominees/fields";
+  GUEST_FIELDS,
+  GUEST_SECTION,
+  inscriptionsPath,
+  REGISTRATION_CATEGORIES,
+  REGISTRATION_KINDS,
+  type RegistrationCategory,
+  type RegistrationField,
+  type RegistrationFieldName,
+  type RegistrationKind,
+  type RegistrationValues,
+} from "@/lib/inscriptions/fields";
 import {
   fieldError,
-  getNominee,
-  isNomineeComplete,
-  sanitizePhone,
-  saveNominee,
+  getRegistration,
+  isRegistrationComplete,
+  listRegistrations,
   REQUIRED_MESSAGE,
+  registrationTitle,
+  sanitizePhone,
+  saveRegistration,
   suggestedGalleryName,
-} from "@/lib/nominees/storage";
+} from "@/lib/inscriptions/storage";
 import { cn } from "@/lib/utils";
 
-/** loading: localStorage not read yet; new: slot is free; registered: read-only; editing: changing a saved slot. */
-type Mode = "loading" | "new" | "registered" | "editing";
+/**
+ * loading: localStorage not read yet; new: no id yet; registered: read-only;
+ * editing: changing a saved registration; missing: `id` is not in this list.
+ */
+type Mode = "loading" | "new" | "registered" | "editing" | "missing";
 
 // A read-only field stays legible instead of fading to the default 50%.
 const LOCKED_CLASSNAME = "disabled:cursor-default disabled:opacity-70";
 
-/** Registration form of one nominee slot; once saved it turns read-only until "Editar datos del invitado". */
-export function NomineeForm({ kind, slot }: { kind: NomineeKind; slot: NomineeSlot }) {
+const NEW_TITLE = "Nueva inscripción";
+
+/** Title of a saved registration: its name, else its position in the list. */
+function savedTitle(category: RegistrationCategory, kind: RegistrationKind, id: string): string {
+  const list = listRegistrations(category, kind);
+  const index = list.findIndex((r) => r.id === id);
+  return index === -1 ? NEW_TITLE : registrationTitle(list[index], index + 1);
+}
+
+/**
+ * Registration form of one list. Without `id` it creates a new registration and
+ * then moves to that registration's own page; with `id` it opens the saved one
+ * read-only until "Editar datos del …".
+ */
+export function RegistrationForm({
+  category,
+  kind,
+  id,
+}: {
+  category: RegistrationCategory;
+  kind: RegistrationKind;
+  id?: string;
+}) {
   const { toast } = useToast();
-  const config = NOMINEE_KINDS[kind];
+  const router = useRouter();
+  const { noun } = REGISTRATION_CATEGORIES[category];
+  const config = REGISTRATION_KINDS[kind];
   const [mode, setMode] = useState<Mode>("loading");
-  const [draft, setDraft] = useState<NomineeValues>({});
-  const [saved, setSaved] = useState<NomineeValues>({});
+  const [title, setTitle] = useState(NEW_TITLE);
+  const [draft, setDraft] = useState<RegistrationValues>({});
+  const [saved, setSaved] = useState<RegistrationValues>({});
   // A field only shows its error once the user has left it, not while they are still typing.
-  const [touched, setTouched] = useState<Partial<Record<NomineeFieldName, boolean>>>({});
+  const [touched, setTouched] = useState<Partial<Record<RegistrationFieldName, boolean>>>({});
 
   useEffect(() => {
     // localStorage is read after mount so the server markup stays stable.
-    const existing = getNominee(kind, slot);
     /* eslint-disable react-hooks/set-state-in-effect */
-    if (existing) {
-      setSaved(existing.values);
-      setDraft(existing.values);
-      // The pencil on the slot card links here with #editar to open the saved data ready to change.
-      setMode(window.location.hash === "#editar" ? "editing" : "registered");
-    } else {
+    if (id === undefined) {
       setDraft({ galleryName: suggestedGalleryName() });
+      setTitle(NEW_TITLE);
       setMode("new");
+      return;
     }
+    const existing = getRegistration(category, kind, id);
+    if (!existing) {
+      setMode("missing");
+      return;
+    }
+    setSaved(existing.values);
+    setDraft(existing.values);
+    setTitle(savedTitle(category, kind, id));
+    // The pencil on the registration card links here with #editar to open the saved data ready to change.
+    setMode(window.location.hash === "#editar" ? "editing" : "registered");
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [kind, slot]);
+  }, [category, kind, id]);
 
   const locked = mode === "loading" || mode === "registered";
-  const complete = isNomineeComplete(kind, draft);
+  const complete = isRegistrationComplete(category, kind, draft);
 
-  function patch(name: NomineeFieldName, value: string) {
+  function patch(name: RegistrationFieldName, value: string) {
     setDraft((current) => ({ ...current, [name]: value }));
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if ((mode !== "new" && mode !== "editing") || !complete) return;
-    if (!saveNominee(kind, slot, draft)) {
-      toast("No se pudieron guardar los datos del invitado en este navegador", "error");
+    const registration = saveRegistration(category, kind, draft, id);
+    if (!registration) {
+      toast(`No se pudieron guardar los datos del ${noun} en este navegador`, "error");
       return;
     }
-    const stored = getNominee(kind, slot)?.values ?? draft;
-    setSaved(stored);
-    setDraft(stored);
+    setSaved(registration.values);
+    setDraft(registration.values);
     setTouched({});
-    toast(mode === "new" ? "Invitado inscrito" : "Datos del invitado actualizados");
+    setTitle(savedTitle(category, kind, registration.id));
+    toast(mode === "new" ? `${noun[0].toUpperCase()}${noun.slice(1)} inscrito` : `Datos del ${noun} actualizados`);
     setMode("registered");
+    // A new registration gets its own URL, so a reload or the back button lands on it, not on a blank form.
+    if (id === undefined) router.replace(inscriptionsPath(category, kind, registration.id));
   }
 
   function handleCancel() {
@@ -98,10 +141,21 @@ export function NomineeForm({ kind, slot }: { kind: NomineeKind; slot: NomineeSl
     setMode("registered");
   }
 
-  function renderField(field: NomineeField) {
-    const id = `nominee-${field.name}`;
+  if (mode === "missing") {
+    return (
+      <div className={cn("rounded-lg", CARD_SURFACE_CLASSNAME, "bg-[#0f0f10] space-y-5")}>
+        <p className="text-[13px] text-white/85">No encontramos esta inscripción. Es posible que se haya eliminado.</p>
+        <Button asChild variant="secondary" className="h-11 rounded-full px-8">
+          <Link href={inscriptionsPath(category, kind)}>Volver a la lista</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  function renderField(field: RegistrationField) {
+    const fieldId = `registration-${field.name}`;
     const value = draft[field.name] ?? "";
-    const error = touched[field.name] ? fieldError(kind, field.name, value) : null;
+    const error = touched[field.name] ? fieldError(category, kind, field.name, value) : null;
     // An empty required field is flagged by its red outline alone; only other errors (an invalid email) get a text.
     const message = error && error !== REQUIRED_MESSAGE ? error : null;
     const touch = () => setTouched((current) => ({ ...current, [field.name]: true }));
@@ -113,7 +167,7 @@ export function NomineeForm({ kind, slot }: { kind: NomineeKind; slot: NomineeSl
     );
 
     if (field.input === "select") {
-      const labelId = `${id}-label`;
+      const labelId = `${fieldId}-label`;
       return (
         <FormField key={field.name} label={<span id={labelId}>{labelContent}</span>}>
           {/* The select is touched once focus leaves it entirely (its panel renders inside this wrapper). */}
@@ -143,9 +197,9 @@ export function NomineeForm({ kind, slot }: { kind: NomineeKind; slot: NomineeSl
     }
 
     return (
-      <FormField key={field.name} htmlFor={id} label={labelContent}>
+      <FormField key={field.name} htmlFor={fieldId} label={labelContent}>
         <Input
-          id={id}
+          id={fieldId}
           name={field.name}
           type={field.input}
           inputMode={field.input === "tel" ? "tel" : field.input === "email" ? "email" : undefined}
@@ -156,13 +210,13 @@ export function NomineeForm({ kind, slot }: { kind: NomineeKind; slot: NomineeSl
           required={field.required}
           aria-required={field.required || undefined}
           aria-invalid={error !== null}
-          aria-describedby={message ? `${id}-error` : undefined}
+          aria-describedby={message ? `${fieldId}-error` : undefined}
           onChange={(e) => patch(field.name, field.input === "tel" ? sanitizePhone(e.target.value) : e.target.value)}
           onBlur={touch}
           className={cn(FIELD_BOX_CLASSNAME, error && "border-destructive", LOCKED_CLASSNAME)}
         />
         {message ? (
-          <p id={`${id}-error`} className="text-xs text-destructive">
+          <p id={`${fieldId}-error`} className="text-xs text-destructive">
             {message}
           </p>
         ) : null}
@@ -177,9 +231,14 @@ export function NomineeForm({ kind, slot }: { kind: NomineeKind; slot: NomineeSl
       aria-busy={mode === "loading" || undefined}
       className={cn("rounded-lg", CARD_SURFACE_CLASSNAME, "bg-[#0f0f10]")}
     >
-      <h2 className="text-2xl font-light sm:text-3xl">{slotLabel(slot)}</h2>
+      <h2 className="text-2xl font-light sm:text-3xl">{title}</h2>
 
       <div className="divide-y divide-white/10">
+        {category === "guest" ? (
+          <FormSection label={GUEST_SECTION}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{GUEST_FIELDS.map(renderField)}</div>
+          </FormSection>
+        ) : null}
         <FormSection label={GALLERY_SECTION}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{GALLERY_FIELDS.map(renderField)}</div>
         </FormSection>
@@ -191,7 +250,7 @@ export function NomineeForm({ kind, slot }: { kind: NomineeKind; slot: NomineeSl
       <div className="flex flex-col-reverse gap-3 pt-6 sm:flex-row sm:justify-end">
         {mode === "new" ? (
           <Button type="submit" variant="secondary" disabled={!complete} className="h-11 w-full rounded-full px-8 sm:w-auto">
-            Inscribir invitado
+            Inscribir {noun}
           </Button>
         ) : null}
         {mode === "registered" ? (
@@ -201,7 +260,7 @@ export function NomineeForm({ kind, slot }: { kind: NomineeKind; slot: NomineeSl
             onClick={() => setMode("editing")}
             className="h-11 w-full rounded-full px-8 sm:w-auto"
           >
-            Editar datos del invitado
+            Editar datos del {noun}
           </Button>
         ) : null}
         {mode === "editing" ? (

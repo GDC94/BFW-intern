@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastProvider } from "@/components/app/shared/ToastProvider";
-import { saveNominee } from "@/lib/nominees/storage";
+import { saveRegistration } from "@/lib/inscriptions/storage";
 
 import { ParticipantsDownloadCard } from "./ParticipantsDownloadCard";
 
@@ -48,8 +48,8 @@ describe("ParticipantsDownloadCard", () => {
     expect(screen.getByRole("button", { name: "Descargar" }).className).toContain("bg-black");
   });
 
-  it("downloads an xlsx with every national and international nominee", async () => {
-    saveNominee("national", 1, {
+  it("downloads an xlsx with every buyer and guest registration", async () => {
+    saveRegistration("buyer", "national", {
       galleryName: "Galería Sur",
       fullName: "Ana Gómez",
       documentType: "Pasaporte",
@@ -59,29 +59,40 @@ describe("ParticipantsDownloadCard", () => {
       email: "ana@example.com",
       phone: "+57 300",
     });
-    saveNominee("international", 3, {
+    saveRegistration("guest", "international", {
       galleryName: "Galería Sur",
       fullName: "John Doe",
       countryCity: "España, Madrid",
       email: "john@example.com",
       phoneWithCountryCode: "+34 600",
       language: "Inglés",
+      guestType: "Influencer",
     });
     renderCard();
     fireEvent.click(screen.getByRole("button", { name: "Descargar" }));
 
     expect(clicked).toHaveLength(1);
-    expect(clicked[0].download).toMatch(/^participantes-artbo-\d{4}-\d{2}-\d{2}\.xlsx$/);
+    expect(clicked[0].download).toMatch(/^participantes-bfw-\d{4}-\d{2}-\d{2}\.xlsx$/);
     const blob = createObjectURL.mock.calls[0][0];
     expect(blob.type).toBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     // The package is stored uncompressed, so the sheet text is readable in the bytes.
     const text = new TextDecoder().decode(await blob.arrayBuffer());
-    for (const cell of ["Ana Gómez", "John Doe", "Invitado 3", "Idioma preferido para la comunicación", "Inglés"]) {
+    for (const cell of [
+      "Categoría",
+      "Tipo de invitado",
+      "Comprador",
+      "Invitado",
+      "Influencer",
+      "Ana Gómez",
+      "John Doe",
+      "Idioma preferido para la comunicación",
+      "Inglés",
+    ]) {
       expect(text).toContain(cell);
     }
   });
 
-  it("tells the admin when no nominee is registered yet instead of downloading", () => {
+  it("tells the admin when no registration exists yet instead of downloading", () => {
     renderCard();
     fireEvent.click(screen.getByRole("button", { name: "Descargar" }));
     expect(clicked).toHaveLength(0);

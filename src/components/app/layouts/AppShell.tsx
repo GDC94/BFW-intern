@@ -3,14 +3,13 @@
 import { usePathname } from "next/navigation";
 import { useCallback, useState } from "react";
 
-import { InviteNomineesCard } from "@/components/app/nominees-info/InviteNomineesCard";
 import { ParticipantsDownloadCard } from "@/components/app/registrations/ParticipantsDownloadCard";
 
 import { AdminCreateCard } from "./AdminCreateCard";
 import { ContactCard } from "./ContactCard";
 import { Footer } from "./Footer";
 import { Sidebar } from "./Sidebar";
-import { isAdminPath, isNomineesInfoPath, isParticipantFormPath } from "./nav";
+import { isAdminPath, isParticipantFormPath } from "./nav";
 import { Topbar } from "./Topbar";
 
 /**
@@ -56,8 +55,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <AdminCreateCard />
               <ParticipantsDownloadCard />
             </div>
-          ) : isNomineesInfoPath(pathname) ? (
-            <InviteNomineesCard />
           ) : (
             <ContactCard />
           )}
