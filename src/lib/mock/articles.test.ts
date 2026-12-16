@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { getArticleBySlug, listArticles, listArticleSlugs } from "./articles";
@@ -39,7 +39,7 @@ describe("articles", () => {
         article.cover.alt,
         ...article.sections.flatMap((s) => [
           s.heading,
-          ...s.blocks.flatMap((b) => (b.type === "p" ? [b.text] : b.items)),
+          ...s.blocks.flatMap((b) => (b.type === "p" ? [b.text] : b.type === "ul" ? b.items : b.items.map((d) => d.title))),
         ]),
       ];
       for (const text of texts) {
@@ -86,6 +86,23 @@ describe("articles", () => {
       expect(article.cover.src).toBe(`/covers/${article.slug}.svg`);
       expect(article.cover.alt.length).toBeGreaterThan(0);
       expect(existsSync(join(PUBLIC_DIR, article.cover.src))).toBe(true);
+    }
+  });
+
+  it("closes every article with two guideline sections that link to existing PDFs", () => {
+    for (const article of listArticles()) {
+      const added = article.sections.slice(-2);
+      expect(added[0].heading).toMatch(/^Lineamientos/);
+      for (const section of added) {
+        const docs = section.blocks.flatMap((b) => (b.type === "docs" ? b.items : []));
+        expect(docs.length, `${article.slug}#${section.id}`).toBeGreaterThan(0);
+        for (const doc of docs) {
+          expect(doc.href).toMatch(/^\/lineamientos\/[a-z-]+\.pdf$/);
+          const file = join(PUBLIC_DIR, doc.href);
+          expect(existsSync(file), doc.href).toBe(true);
+          expect(readFileSync(file).subarray(0, 5).toString()).toBe("%PDF-");
+        }
+      }
     }
   });
 });

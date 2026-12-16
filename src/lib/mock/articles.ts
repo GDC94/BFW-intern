@@ -1,4 +1,9 @@
-export type ArticleBlock = { type: "p"; text: string } | { type: "ul"; items: string[] };
+export type ArticleDocument = { title: string; href: string };
+
+export type ArticleBlock =
+  | { type: "p"; text: string }
+  | { type: "ul"; items: string[] }
+  | { type: "docs"; items: ArticleDocument[] };
 
 export type ArticleSection = {
   id: string;
@@ -22,6 +27,13 @@ export type Article = {
 
 const p = (text: string): ArticleBlock => ({ type: "p", text });
 const ul = (...items: string[]): ArticleBlock => ({ type: "ul", items });
+const docs = (...items: ArticleDocument[]): ArticleBlock => ({ type: "docs", items });
+
+/** Sample PDFs in `public/lineamientos`: replace each file with the official one, keeping its name. */
+const EXHIBITOR_MANUAL: ArticleDocument = {
+  title: "Manual del expositor",
+  href: "/lineamientos/manual-del-expositor.pdf",
+};
 
 /** Entirely fictional content about taking part in a fashion week as a brand or designer. */
 const ARTICLES: Article[] = [
@@ -90,6 +102,34 @@ const ARTICLES: Article[] = [
           ul("Reporte diario de ventas por referencia", "Reposición antes de la apertura de cada jornada", "Conteo final y devolución del inventario no vendido", "Liquidación según el acuerdo firmado"),
         ],
       },
+      {
+        id: "lineamientos",
+        heading: "Lineamientos de participación",
+        blocks: [
+          p("Estos lineamientos aplican a todas las marcas que venden en el Concept Store. Al firmar el acuerdo de consignación, tu marca acepta cumplirlos durante todo el evento."),
+          ul(
+            "Vender solo las referencias aprobadas por el comité de curaduría",
+            "Mantener el precio acordado durante todas las jornadas",
+            "Coordinar con el equipo de la tienda cualquier cambio en la exhibición",
+            "Retirar el inventario no vendido en la franja de desmontaje asignada",
+          ),
+          p("El documento completo detalla cada punto, junto con las condiciones de exhibición y devolución."),
+          docs({ title: "Lineamientos del Concept Store", href: "/lineamientos/concept-store.pdf" }),
+        ],
+      },
+      {
+        id: "manual-del-expositor",
+        heading: "Manual del expositor",
+        blocks: [
+          p("El manual reúne las normas generales del recinto: accesos, acreditaciones, montaje y desmontaje. Compártelo con la persona que entregará el inventario y con quien esté de contacto durante el evento."),
+          ul(
+            "Accesos y acreditación del equipo",
+            "Horarios de carga y descarga",
+            "Entrega y retiro de mercancía",
+          ),
+          docs(EXHIBITOR_MANUAL),
+        ],
+      },
     ],
     sources: [],
   },
@@ -154,6 +194,36 @@ const ARTICLES: Article[] = [
           p("Las postulaciones cierran ocho semanas antes del evento. En las dos semanas siguientes, el comité revisa las propuestas y puede pedir una conversación breve con algunas marcas para aclarar detalles."),
           p("Los resultados se comunican por correo y en tu espacio privado unas seis semanas antes de BFW. Las marcas seleccionadas reciben las especificaciones técnicas del módulo y el acompañamiento del equipo de producción para ajustar su proyecto."),
           ul("Cierre de postulaciones: ocho semanas antes del evento", "Publicación de resultados: seis semanas antes", "Montaje del espacio: tres días antes de la apertura"),
+        ],
+      },
+      {
+        id: "lineamientos",
+        heading: "Lineamientos de participación",
+        blocks: [
+          p("Si tu propuesta es seleccionada, estos lineamientos te ayudarán a desarrollarla sin sorpresas. Tenlos en cuenta desde el boceto: varios influyen en los materiales, el presupuesto y los tiempos de producción."),
+          ul(
+            "Respetar los límites y la altura del módulo asignado",
+            "Usar materiales estables, seguros para el público y de baja combustión",
+            "Mantener el sonido en un nivel que no interfiera con los módulos vecinos",
+            "Dejar libres las rutas de circulación y las salidas de emergencia",
+            "Designar a una persona responsable de la instalación en cada jornada",
+          ),
+          p("Cualquier cambio al proyecto aprobado debe consultarse con el equipo de producción antes del montaje."),
+          docs({ title: "Lineamientos de Inmersión", href: "/lineamientos/inmersion.pdf" }),
+        ],
+      },
+      {
+        id: "manual-del-expositor",
+        heading: "Manual del expositor",
+        blocks: [
+          p("Además de los lineamientos del espacio conceptual, tu equipo debe cumplir las normas generales del recinto. Recuerda que el montaje de Inmersión empieza un día antes que el de los showrooms."),
+          ul(
+            "Acreditación del equipo de montaje",
+            "Ingreso de materiales y herramientas",
+            "Conexiones eléctricas y seguridad",
+            "Desmontaje y entrega del espacio",
+          ),
+          docs(EXHIBITOR_MANUAL),
         ],
       },
     ],
@@ -225,6 +295,35 @@ const ARTICLES: Article[] = [
           ul("Cierre de postulaciones: siete semanas antes del evento", "Confirmación de ponentes: cinco semanas antes", "Entrega de presentaciones: dos semanas antes", "Prueba técnica: el día anterior a la sesión"),
         ],
       },
+      {
+        id: "lineamientos",
+        heading: "Lineamientos de participación",
+        blocks: [
+          p("Diálogos de industria es un espacio para compartir conocimiento, no para hacer publicidad. Estos lineamientos cuidan la calidad de las sesiones y el tiempo del público."),
+          ul(
+            "Centrar el contenido en la experiencia y no en la venta de productos",
+            "Respetar la duración del formato asignado",
+            "Citar las fuentes de los datos y contar con permiso para usar las imágenes",
+            "Tratar con respeto al público y a las demás personas ponentes",
+          ),
+          p("Si una persona confirmada no puede asistir, avisa cuanto antes para buscar un reemplazo con el equipo de programación."),
+          docs({ title: "Lineamientos de Diálogos de industria", href: "/lineamientos/dialogos-de-industria.pdf" }),
+        ],
+      },
+      {
+        id: "guia-para-ponentes",
+        heading: "Guía para ponentes",
+        blocks: [
+          p("La guía te acompaña desde la confirmación hasta el día de tu sesión. Incluye recomendaciones para preparar la presentación y lo que debes tener listo para la prueba técnica."),
+          ul(
+            "Presentación en formato horizontal, con textos breves y legibles",
+            "Copia de respaldo en PDF y videos guardados en el equipo",
+            "Llegada a la sala al menos treinta minutos antes de la sesión",
+            "Espacio final para preguntas del público",
+          ),
+          docs({ title: "Guía para ponentes", href: "/lineamientos/guia-para-ponentes.pdf" }),
+        ],
+      },
     ],
     sources: [],
   },
@@ -285,6 +384,36 @@ const ARTICLES: Article[] = [
         blocks: [
           p("En la mañana de apertura, una persona de producción recorrerá cada showroom para verificar las normas básicas. Aprovecha esa visita para resolver dudas sobre iluminación, rotulación o electricidad."),
           p("El desmontaje comienza al cierre de la última jornada. Cuenta las prendas contra tu inventario antes de empacarlas, separa las muestras comprometidas con compradores y entrega el espacio limpio y sin residuos."),
+        ],
+      },
+      {
+        id: "lineamientos",
+        heading: "Lineamientos de montaje",
+        blocks: [
+          p("Estos lineamientos buscan que todas las marcas monten de forma segura y ordenada. El equipo de producción los verifica durante el montaje y en el recorrido de la mañana de apertura."),
+          ul(
+            "Montar solo dentro del área asignada, sin ocupar pasillos",
+            "No perforar, pintar ni pegar elementos en muros y pisos del recinto",
+            "Usar extensiones certificadas y no sobrecargar los puntos eléctricos",
+            "Mantener despejados extintores, tableros y salidas de emergencia",
+            "Retirar empaques y residuos antes de la apertura",
+          ),
+          p("Si necesitas una excepción, solicítala por escrito con al menos una semana de anticipación."),
+          docs({ title: "Lineamientos de montaje del showroom", href: "/lineamientos/montaje-del-showroom.pdf" }),
+        ],
+      },
+      {
+        id: "manual-del-expositor",
+        heading: "Manual del expositor",
+        blocks: [
+          p("Es el documento de consulta para todo tu equipo. Léelo antes de definir el plano del showroom y lleva una copia, impresa o en el celular, durante el montaje."),
+          ul(
+            "Accesos, muelles y franjas horarias",
+            "Acreditación del personal",
+            "Normas de montaje, iluminación y electricidad",
+            "Desmontaje y entrega del espacio",
+          ),
+          docs(EXHIBITOR_MANUAL),
         ],
       },
     ],
@@ -356,6 +485,39 @@ const ARTICLES: Article[] = [
           p("En las dos semanas siguientes recibirás una encuesta de satisfacción y un resumen con cifras generales de asistencia, prensa y citas comerciales. Tus respuestas nos ayudan a mejorar la siguiente edición."),
         ],
       },
+      {
+        id: "lineamientos",
+        heading: "Lineamientos generales de participación",
+        blocks: [
+          p("Cumplir los plazos permite que la organización prepare bien tu espacio, tus acreditaciones y tu agenda. Estos lineamientos aplican a todas las marcas y los diseñadores de BFW."),
+          ul(
+            "Enviar los documentos desde tu espacio privado antes de cada cierre",
+            "Mantener actualizados los datos de la persona de contacto",
+            "Informar a tiempo cualquier cambio en el equipo acreditado",
+            "Respetar las franjas asignadas de montaje, ensayo y desmontaje",
+          ),
+          p("Los programas especiales tienen, además, sus propios lineamientos. Consúltalos antes de postularte."),
+          docs(
+            { title: "Lineamientos generales de participación", href: "/lineamientos/lineamientos-generales.pdf" },
+            { title: "Lineamientos de Inmersión", href: "/lineamientos/inmersion.pdf" },
+            { title: "Lineamientos de Diálogos de industria", href: "/lineamientos/dialogos-de-industria.pdf" },
+            { title: "Lineamientos del Concept Store", href: "/lineamientos/concept-store.pdf" },
+          ),
+        ],
+      },
+      {
+        id: "cronograma",
+        heading: "Cronograma y manual del expositor",
+        blocks: [
+          p("Descarga el cronograma para compartirlo con tu equipo y consúltalo junto con el manual del expositor, que explica qué debes tener listo en cada etapa."),
+          ul(
+            "Cierres de convocatorias y entrega de documentos",
+            "Montaje, pruebas y ensayos",
+            "Jornadas de BFW, desmontaje y balance",
+          ),
+          docs({ title: "Cronograma de participación", href: "/lineamientos/cronograma-de-participacion.pdf" }, EXHIBITOR_MANUAL),
+        ],
+      },
     ],
     sources: [],
   },
@@ -415,6 +577,36 @@ const ARTICLES: Article[] = [
           p("Una semana después del evento, reúne los datos en un documento breve y compáralos con tus objetivos. Esa lectura te servirá para planificar tu próxima temporada."),
         ],
       },
+      {
+        id: "lineamientos",
+        heading: "Lineamientos de pasarela",
+        blocks: [
+          p("Un desfile involucra a muchas personas en muy poco tiempo. Estos lineamientos ordenan el trabajo entre tu equipo, producción, modelos y prensa."),
+          ul(
+            "Entregar el orden de salida y la música cinco días antes",
+            "Llegar al ensayo general con todos los looks completos",
+            "Limitar el acceso a backstage al personal acreditado",
+            "Contar con los derechos de uso de la música y de las imágenes",
+            "Cuidar el bienestar y la privacidad de las modelos en los cambios",
+          ),
+          p("Las personas sin acreditación de backstage no podrán ingresar, aunque formen parte del equipo de la marca."),
+          docs({ title: "Lineamientos de pasarela", href: "/lineamientos/pasarela.pdf" }),
+        ],
+      },
+      {
+        id: "guia-de-prensa",
+        heading: "Guía de prensa e imagen",
+        blocks: [
+          p("La guía resume cómo presentar tu marca ante los medios y cómo usar el nombre y el logo de BFW en tus piezas de comunicación."),
+          ul(
+            "Estructura sugerida para la nota de prensa",
+            "Formatos y créditos de las fotografías",
+            "Menciones y etiquetas en redes sociales",
+            "Uso correcto del logo de BFW",
+          ),
+          docs({ title: "Guía de prensa e imagen", href: "/lineamientos/guia-de-prensa.pdf" }),
+        ],
+      },
     ],
     sources: [],
   },
@@ -472,6 +664,34 @@ const ARTICLES: Article[] = [
         blocks: [
           p("Escribe a tus contactos en la semana siguiente al evento. Un mensaje personalizado, con fotos de las referencias que les interesaron, suele funcionar mejor que un envío masivo."),
           p("Reúne pedidos, citas y contactos en un solo informe y compáralo con tus metas iniciales. Comparte los resultados con tu equipo de diseño y producción para planear la siguiente colección."),
+        ],
+      },
+      {
+        id: "lineamientos",
+        heading: "Lineamientos comerciales",
+        blocks: [
+          p("Las relaciones comerciales en BFW se basan en información clara y en el cumplimiento de lo acordado. Estos lineamientos protegen tanto a tu marca como a los compradores."),
+          ul(
+            "Presentar precios y condiciones iguales para compradores del mismo perfil",
+            "Asistir puntualmente a las citas confirmadas o cancelarlas con anticipación",
+            "Dejar por escrito cantidades, plazos de entrega y formas de pago",
+            "Proteger los datos personales de compradores y contactos",
+          ),
+          p("BFW facilita el encuentro, pero cada pedido es un acuerdo directo entre la marca y el comprador."),
+          docs({ title: "Lineamientos comerciales", href: "/lineamientos/lineamientos-comerciales.pdf" }),
+        ],
+      },
+      {
+        id: "manual-del-expositor",
+        heading: "Manual del expositor",
+        blocks: [
+          p("Consulta el manual para conocer las normas del showroom durante las jornadas de venta y planear la atención de tu equipo."),
+          ul(
+            "Acreditación del equipo de ventas",
+            "Normas de uso del showroom",
+            "Retiro de muestras y desmontaje",
+          ),
+          docs(EXHIBITOR_MANUAL),
         ],
       },
     ],

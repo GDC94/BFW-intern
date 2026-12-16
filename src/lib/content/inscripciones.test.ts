@@ -10,7 +10,7 @@ import {
 const allText = () => [
   INSCRIPCIONES_TITLE,
   INSCRIPCIONES_INTRO,
-  ...INSCRIPCIONES_SECTIONS.flatMap((s) => [s.heading, ...s.blocks.flatMap((b) => (b.type === "p" ? [b.text] : b.items))]),
+  ...INSCRIPCIONES_SECTIONS.flatMap((s) => [s.heading, ...s.blocks.flatMap((b) => (b.type === "p" ? [b.text] : b.type === "ul" ? b.items : b.items.map((d) => d.title)))]),
   ...INSCRIPCIONES_OPTIONS.flatMap((o) => [o.label, o.description]),
 ];
 
@@ -24,7 +24,7 @@ describe("Inscripciones content", () => {
   it("has unique table-of-contents entries that say the program information is pending", () => {
     expect(INSCRIPCIONES_SECTIONS.length).toBeGreaterThan(0);
     expect(new Set(INSCRIPCIONES_SECTIONS.map((s) => s.id)).size).toBe(INSCRIPCIONES_SECTIONS.length);
-    const text = INSCRIPCIONES_SECTIONS.flatMap((s) => s.blocks.flatMap((b) => (b.type === "p" ? [b.text] : b.items)));
+    const text = INSCRIPCIONES_SECTIONS.flatMap((s) => s.blocks.flatMap((b) => (b.type === "p" ? [b.text] : b.type === "ul" ? b.items : b.items.map((d) => d.title))));
     expect(text.some((t) => /pendiente/i.test(t))).toBe(true);
   });
 
