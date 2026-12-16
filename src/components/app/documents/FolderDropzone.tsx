@@ -6,9 +6,12 @@ import { useEffect, useRef, useState } from "react";
 import { FolderShape } from "@/components/app/shared/FolderShape";
 import { Button } from "@/components/ui/button";
 import { MAX_FILE_MB } from "@/lib/files/constants";
+import { acceptAttribute, folderFormat } from "@/lib/files/formats";
+import type { FolderKey } from "@/lib/files/folders";
 import { cn } from "@/lib/utils";
 
 type Props = {
+  folderKey: FolderKey;
   onFiles: (files: File[]) => void;
 };
 
@@ -16,7 +19,8 @@ type Props = {
  * Click / drop target shaped like a folder. The whole box opens the hidden file input;
  * "Elegir archivos" is the keyboard path (its click bubbles to the box).
  */
-export function FolderDropzone({ onFiles }: Props) {
+export function FolderDropzone({ folderKey, onFiles }: Props) {
+  const format = folderFormat(folderKey);
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -58,6 +62,7 @@ export function FolderDropzone({ onFiles }: Props) {
         type="file"
         multiple
         hidden
+        accept={acceptAttribute(folderKey)}
         aria-label="Elegir archivos"
         onClick={(event) => event.stopPropagation()}
         onChange={(event) => {
@@ -83,7 +88,7 @@ export function FolderDropzone({ onFiles }: Props) {
             {dragging ? "Suelta los archivos aquí" : "Arrastra archivos aquí"}
           </p>
           <p className="text-[13px] text-[#9a9aa0]">
-            Cualquier formato · hasta {MAX_FILE_MB} MB por archivo
+            {format ? `Solo ${format.label}` : "Cualquier formato"} · hasta {MAX_FILE_MB} MB por archivo
           </p>
         </div>
         <Button type="button" shape="pill" variant="outline" size="sm">

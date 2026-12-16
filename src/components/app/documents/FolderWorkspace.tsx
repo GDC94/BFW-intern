@@ -45,7 +45,7 @@ export function FolderWorkspace({
 
   return (
     <div className="space-y-6 pt-8 lg:pt-[60px]">
-      <FolderDropzone onFiles={(files) => upload(folder.key, files)} />
+      <FolderDropzone folderKey={folder.key} onFiles={(files) => upload(folder.key, files)} />
 
       <Button asChild size="2xl" shape="pill" className="h-12 max-w-full px-6 text-[15px] lg:h-[49px] lg:px-8">
         <Link href={backHref}>

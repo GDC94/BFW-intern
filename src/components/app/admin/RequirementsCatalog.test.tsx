@@ -19,14 +19,18 @@ const press = (element: HTMLElement) => {
   fireEvent.click(element);
 };
 
-async function openConfirmation() {
+async function openCatalog() {
   render(
     <AdminProvider>
       <RequirementsCatalog />
     </AdminProvider>,
   );
   fireEvent.click(screen.getByRole("button", { name: "Listado de requerimiento" }));
-  const total = (await screen.findAllByRole("checkbox")).length;
+  return (await screen.findAllByRole("checkbox")).length;
+}
+
+async function openConfirmation() {
+  const total = await openCatalog();
   press(screen.getByRole("button", { name: trashName }));
   return { total, dialog: await screen.findByRole("dialog", confirmDialog) };
 }
@@ -36,7 +40,7 @@ describe("RequirementsCatalog", () => {
   afterEach(cleanup);
 
   it("shows an empty state next to the add action when the catalog is empty", async () => {
-    window.localStorage.setItem("bfw:admin:requirements:v2", "[]");
+    window.localStorage.setItem("bfw:admin:requirements:v3", "[]");
     render(
       <AdminProvider>
         <RequirementsCatalog />
@@ -47,6 +51,34 @@ describe("RequirementsCatalog", () => {
     expect(await screen.findByText("Todavía no hay requerimientos")).toBeTruthy();
     expect(screen.queryByRole("list", { name: "Requerimientos" })).toBeNull();
     expect(screen.getByRole("button", { name: "Agregar nuevo requerimiento" })).toBeTruthy();
+  });
+
+  it("lets the admin enable PDF and Word uploads", async () => {
+    await openCatalog();
+
+    expect(screen.getByRole("checkbox", { name: "PDF" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("checkbox", { name: "Archivos Word" }).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("adds PDF and Word to a catalog saved before they existed, and keeps them removed afterwards", async () => {
+    window.localStorage.setItem(
+      "bfw:admin:requirements:v2",
+      JSON.stringify([{ id: "contratos", label: "Contratos", active: false }]),
+    );
+    await openCatalog();
+
+    expect(screen.getAllByRole("checkbox")).toHaveLength(3);
+    expect(screen.getByRole("checkbox", { name: "Contratos" }).getAttribute("aria-checked")).toBe("false");
+
+    press(screen.getByRole("button", { name: "Eliminar PDF" }));
+    const dialog = await screen.findByRole("dialog", confirmDialog);
+    press(within(dialog).getByRole("button", { name: "Eliminar" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Eliminar PDF" })).toBeNull());
+
+    cleanup();
+    await openCatalog();
+    expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+    expect(screen.queryByRole("checkbox", { name: "PDF" })).toBeNull();
   });
 
   it("asks for confirmation, warning it affects every participant, before removing", async () => {

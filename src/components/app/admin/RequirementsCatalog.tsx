@@ -112,7 +112,7 @@ export function RequirementsCatalog() {
                 <p className="text-xs text-muted-foreground">Agrega el primero para ofrecerlo a los participantes.</p>
               </div>
             ) : (
-              <ul className="-mx-1 flex max-h-[260px] flex-col gap-3 overflow-y-auto px-1 py-0.5" aria-label="Requerimientos">
+              <ul className="-mx-1 flex max-h-[min(320px,50dvh)] flex-col gap-3 overflow-y-auto px-1 py-0.5" aria-label="Requerimientos">
                 {requirements.map((requirement) => (
                   <li key={requirement.id} className="flex items-center justify-between gap-2">
                     <Checkbox

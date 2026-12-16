@@ -5,12 +5,14 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer 
 import { readLocal, writeLocal } from "@/lib/storage/local";
 
 import { isParticipant } from "./participants";
-import { isRequirement } from "./requirements";
+import { isRequirement, upgradeCatalog } from "./requirements";
 import { isArrayOf, PARTICIPANTS_KEY } from "./storage";
 import { adminReducer, initialAdminState, type AdminState } from "./state";
 import type { Participant, ParticipantInput, Requirement } from "./types";
 
-const REQUIREMENTS_KEY = "bfw:admin:requirements:v2";
+const REQUIREMENTS_KEY = "bfw:admin:requirements:v3";
+/** Catalogs saved before PDF and Word existed; upgraded once, when there is no v3 copy yet. */
+const REQUIREMENTS_KEY_V2 = "bfw:admin:requirements:v2";
 const SELECTIONS_KEY = "bfw:admin:selections:v2";
 
 function isSelections(value: unknown): value is Record<string, string[]> {
@@ -40,11 +42,16 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   // Read after mount so server and first client render share the seed markup.
   useEffect(() => {
     const seed = initialAdminState();
+    const isCatalog = isArrayOf(isRequirement);
     dispatch({
       type: "hydrate",
       data: {
         participants: readLocal(PARTICIPANTS_KEY, seed.participants, isArrayOf(isParticipant)),
-        requirements: readLocal(REQUIREMENTS_KEY, seed.requirements, isArrayOf(isRequirement)),
+        requirements: readLocal(
+          REQUIREMENTS_KEY,
+          upgradeCatalog(readLocal(REQUIREMENTS_KEY_V2, seed.requirements, isCatalog)),
+          isCatalog,
+        ),
         selections: readLocal(SELECTIONS_KEY, seed.selections, isSelections),
       },
     });

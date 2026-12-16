@@ -1,4 +1,4 @@
-import type { FolderDef } from "@/lib/files/folders";
+import { FOLDER_DEFS, type FolderDef } from "@/lib/files/folders";
 
 import type { Requirement } from "./types";
 
@@ -47,6 +47,22 @@ export function addRequirement(catalog: Requirement[], name: string): AddRequire
   if (error) return { ok: false, error };
   const id = slugifyRequirement(name, catalog.map((r) => r.id));
   return { ok: true, catalog: [...catalog, { id, label: name.trim().replace(/\s+/g, " "), active: true }] };
+}
+
+/** Requirements added to the seed after catalogs were already being saved in browsers. */
+const LATER_REQUIREMENT_IDS: readonly string[] = ["pdf", "archivos-word"];
+
+/**
+ * Adds those requirements to a catalog saved before they existed, skipping any the admin
+ * already created. Run it once per saved catalog, or a removed requirement would come back.
+ */
+export function upgradeCatalog(catalog: Requirement[]): Requirement[] {
+  const missing = FOLDER_DEFS.filter(
+    ({ key, label }) =>
+      LATER_REQUIREMENT_IDS.includes(key) &&
+      !catalog.some((r) => r.id === key || normalize(r.label) === normalize(label)),
+  );
+  return [...catalog, ...missing.map(({ key, label }) => ({ id: key, label, active: true }))];
 }
 
 /** Every requirement of the catalog as a folder (admin view: active or not, no selection filter). */

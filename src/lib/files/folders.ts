@@ -10,6 +10,8 @@ export const FOLDER_DEFS = [
   { key: "guias-de-marca", label: "Guías de marca" },
   { key: "tipografias", label: "Tipografías" },
   { key: "plantillas", label: "Plantillas" },
+  { key: "pdf", label: "PDF" },
+  { key: "archivos-word", label: "Archivos Word" },
 ] as const;
 
 /** A folder key is the requirement id and doubles as the `/documentos/[folder]` route segment. */

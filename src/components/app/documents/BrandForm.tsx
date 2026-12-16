@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/app/shared/ToastProvider";
 import { useBrand } from "@/lib/brand/store";
 import { summarizeFolder } from "@/lib/files/format";
+import { acceptAttribute } from "@/lib/files/formats";
 import type { FolderDef, FolderKey } from "@/lib/files/folders";
 import { folderFiles, participantRemoval } from "@/lib/files/reducer";
 import { useFiles } from "@/lib/files/store";
@@ -63,7 +64,10 @@ function BrandFormFields({
 
   const openPicker = (folder: FolderKey) => {
     pickerTarget.current = folder;
-    pickerRef.current?.click();
+    if (!pickerRef.current) return;
+    // Set here, not through state: the picker opens in this same tick, before a re-render.
+    pickerRef.current.accept = acceptAttribute(folder);
+    pickerRef.current.click();
   };
 
   const sheetFiles = sheetFolder ? folderFiles(state, sheetFolder.key) : [];

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastProvider } from "@/components/app/shared/ToastProvider";
@@ -77,5 +77,29 @@ describe("ParticipantFolderPage", () => {
     expect(await screen.findByText("Pendiente")).toBeTruthy();
     expect(db.has("bfw:files:v1")).toBe(false);
     expect(db.has("bfw:files:v1:p-01")).toBe(true);
+  });
+
+  it("takes only PDFs in the PDF folder and names the refused file", async () => {
+    window.localStorage.setItem("bfw:admin:selections:v2", JSON.stringify({ "p-01": ["pdf"] }));
+    renderPage("pdf");
+    const input = await screen.findByLabelText<HTMLInputElement>("Elegir archivos", { selector: "input" });
+    expect(input.accept).toBe(".pdf");
+    expect(screen.getByText(/^Solo PDF · hasta 100 MB/)).toBeTruthy();
+
+    fireEvent.change(input, { target: { files: [new File(["x"], "lookbook.pdf"), new File(["x"], "foto.png")] } });
+
+    expect(await screen.findByTitle("lookbook.pdf")).toBeTruthy();
+    expect(screen.queryByTitle("foto.png")).toBeNull();
+    expect((await screen.findAllByText('"foto.png" no es un archivo PDF')).length).toBeGreaterThan(0);
+  });
+
+  it("keeps taking any format in the other folders", async () => {
+    renderPage("logos");
+    const input = await screen.findByLabelText<HTMLInputElement>("Elegir archivos", { selector: "input" });
+    expect(input.accept).toBe("");
+    expect(screen.getByText(/^Cualquier formato/)).toBeTruthy();
+
+    fireEvent.change(input, { target: { files: [new File(["x"], "marca.docx")] } });
+    expect(await screen.findByTitle("marca.docx")).toBeTruthy();
   });
 });

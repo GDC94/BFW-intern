@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastProvider } from "@/components/app/shared/ToastProvider";
@@ -70,5 +70,17 @@ describe("ParticipantBrandForm", () => {
 
     expect(await screen.findByText("Todavía no tienes carpetas habilitadas")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Logos,/ })).toBeNull();
+  });
+
+  it("limits the file picker to the format of the folder it was opened from", async () => {
+    window.localStorage.setItem(SELECTIONS_KEY, JSON.stringify({ "p-01": ["logos", "archivos-word"] }));
+    renderForm();
+    const add = await screen.findByRole("button", { name: "Agregar archivos a Archivos Word" });
+    const input = screen.getByLabelText<HTMLInputElement>("Elegir archivos", { selector: "input" });
+
+    fireEvent.click(add);
+    expect(input.accept).toBe(".doc,.docx");
+    fireEvent.click(screen.getByRole("button", { name: "Agregar archivos a Logos" }));
+    expect(input.accept).toBe("");
   });
 });

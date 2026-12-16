@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import { useToast } from "@/components/app/shared/ToastProvider";
 import { MAX_FILE_MB } from "@/lib/files/constants";
 import { pluralFiles } from "@/lib/files/format";
+import { folderFormat, splitByFormat } from "@/lib/files/formats";
 import type { FolderKey } from "@/lib/files/folders";
 import { useFiles } from "@/lib/files/store";
 
@@ -16,9 +17,19 @@ export function useUpload() {
   return useCallback(
     (folder: FolderKey, files: File[]) => {
       if (files.length === 0) return;
-      const rejected = addFiles(folder, files);
-      const added = files.length - rejected.length;
+      const { allowed, refused } = splitByFormat(folder, files);
+      const rejected = allowed.length > 0 ? addFiles(folder, allowed) : [];
+      const added = allowed.length - rejected.length;
       if (added > 0) toast(`${pluralFiles(added)} ${added === 1 ? "agregado" : "agregados"}`);
+      if (refused.length > 0) {
+        const label = folderFormat(folder)?.label;
+        toast(
+          refused.length === 1
+            ? `"${refused[0].name}" no es un archivo ${label}`
+            : `${refused.length} archivos no son ${label}`,
+          "error",
+        );
+      }
       if (rejected.length > 0) {
         toast(
           rejected.length === 1

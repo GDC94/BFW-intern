@@ -10,6 +10,7 @@ import {
   visibleFoldersFor,
   toggleRequirementActive,
   toggleSelection,
+  upgradeCatalog,
   validateRequirementName,
 } from "./requirements";
 import type { Requirement } from "./types";
@@ -112,5 +113,21 @@ describe("visibleFoldersFor", () => {
   it("shows the viewer only the folders admin enabled for its participant", () => {
     const keys = visibleFoldersFor(MOCK_USER.participantId, SEED_REQUIREMENTS, SEED_SELECTIONS).map((f) => f.key);
     expect(keys).toEqual(["imagenes", "logos", "guias-de-marca"]);
+  });
+});
+
+describe("upgradeCatalog", () => {
+  it("offers PDF and Word, active, after the stored requirements", () => {
+    expect(upgradeCatalog(catalog)).toEqual([
+      ...catalog,
+      { id: "pdf", label: "PDF", active: true },
+      { id: "archivos-word", label: "Archivos Word", active: true },
+    ]);
+  });
+  it("does not duplicate a requirement the admin already created", () => {
+    const own: Requirement[] = [{ id: "pdf", label: "pdf", active: false }];
+    expect(upgradeCatalog(own).map((r) => r.id)).toEqual(["pdf", "archivos-word"]);
+    expect(upgradeCatalog(own)[0]).toEqual(own[0]);
+    expect(upgradeCatalog(SEED_REQUIREMENTS)).toEqual(SEED_REQUIREMENTS);
   });
 });
