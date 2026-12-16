@@ -38,7 +38,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <Sidebar open={sidebarOpen} onClose={closeSidebar} />
 
-        <main className="col-start-1 row-start-2 overflow-y-auto overflow-x-clip px-0 scrollbar-hide lg:px-5 lg:col-start-2">
+        {/* `relative` keeps absolute descendants (e.g. `sr-only` text) inside this scroll area; otherwise
+            they stretch the document and anchor links scroll the whole shell, footer included. */}
+        <main className="relative col-start-1 row-start-2 overflow-y-auto overflow-x-clip px-0 scrollbar-hide lg:px-5 lg:col-start-2">
           {/* Remounts per navigation so `.page-enter` fades the route in. */}
           <div key={pathname} className="page-enter pb-10">
             {children}
