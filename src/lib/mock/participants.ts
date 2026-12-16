@@ -1,3 +1,4 @@
+import { withDefaultSelections } from "@/lib/admin/requirements";
 import type { Participant, Requirement } from "@/lib/admin/types";
 import { FOLDER_DEFS } from "@/lib/files/folders";
 
@@ -26,9 +27,13 @@ export const SEED_REQUIREMENTS: Requirement[] = FOLDER_DEFS.map(({ key, label })
   active: true,
 }));
 
-export const SEED_SELECTIONS: Record<string, string[]> = {
-  "p-01": ["imagenes", "logos", "guias-de-marca"],
-  "p-03": ["ilustraciones", "tipografias"],
-  "p-04": ["imagenes", "plantillas"],
-  "p-10": ["logos", "iconos"],
-};
+export const SEED_SELECTIONS: Record<string, string[]> = withDefaultSelections(
+  {
+    "p-01": ["imagenes", "logos", "guias-de-marca"],
+    "p-03": ["ilustraciones", "tipografias"],
+    "p-04": ["imagenes", "plantillas"],
+    "p-10": ["logos", "iconos"],
+  },
+  SEED_PARTICIPANTS.map((p) => p.id),
+  SEED_REQUIREMENTS,
+);

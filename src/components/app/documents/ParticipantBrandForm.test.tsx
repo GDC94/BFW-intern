@@ -21,7 +21,7 @@ vi.stubGlobal(
   },
 );
 
-const SELECTIONS_KEY = "bfw:admin:selections:v2";
+const SELECTIONS_KEY = "bfw:admin:selections:v3";
 
 function renderForm() {
   return render(
@@ -82,5 +82,22 @@ describe("ParticipantBrandForm", () => {
     expect(input.accept).toBe(".doc,.docx");
     fireEvent.click(screen.getByRole("button", { name: "Agregar archivos a Logos" }));
     expect(input.accept).toBe("");
+  });
+
+  it("adds PDF and Word once to selections saved before they were defaults", async () => {
+    window.localStorage.setItem("bfw:admin:selections:v2", JSON.stringify({ "p-01": ["logos"] }));
+    renderForm();
+    expect(await screen.findByRole("button", { name: /^Logos,/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^PDF,/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Archivos Word,/ })).toBeTruthy();
+
+    // The admin turns PDF off later: it must stay off on the next visit.
+    const saved = JSON.parse(window.localStorage.getItem(SELECTIONS_KEY) ?? "{}");
+    expect(saved["p-02"]).toEqual(["pdf", "archivos-word"]);
+    window.localStorage.setItem(SELECTIONS_KEY, JSON.stringify({ ...saved, "p-01": ["logos", "archivos-word"] }));
+    cleanup();
+    renderForm();
+    expect(await screen.findByRole("button", { name: /^Archivos Word,/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^PDF,/ })).toBeNull();
   });
 });

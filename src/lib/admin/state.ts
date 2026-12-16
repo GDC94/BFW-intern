@@ -6,6 +6,7 @@ import {
   removeRequirementFromSelections,
   toggleRequirementActive,
   toggleSelection,
+  withDefaultSelections,
 } from "./requirements";
 import type { Participant, ParticipantInput, Requirement } from "./types";
 
@@ -41,7 +42,11 @@ export function adminReducer(state: AdminState, action: AdminAction): AdminState
     case "hydrate":
       return { ...state, ...action.data, hydrated: true };
     case "createParticipant":
-      return { ...state, participants: [...state.participants, buildParticipant(action.input, action.id)] };
+      return {
+        ...state,
+        participants: [...state.participants, buildParticipant(action.input, action.id)],
+        selections: withDefaultSelections(state.selections, [action.id], state.requirements),
+      };
     case "updateParticipant": {
       if (!state.participants.some((p) => p.id === action.id)) return state;
       return {

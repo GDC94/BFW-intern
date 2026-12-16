@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SEED_REQUIREMENTS, SEED_SELECTIONS } from "@/lib/mock/participants";
+import { SEED_PARTICIPANTS, SEED_REQUIREMENTS, SEED_SELECTIONS } from "@/lib/mock/participants";
 import { MOCK_USER } from "@/lib/mock/user";
 
 import {
@@ -12,6 +12,7 @@ import {
   toggleSelection,
   upgradeCatalog,
   validateRequirementName,
+  withDefaultSelections,
 } from "./requirements";
 import type { Requirement } from "./types";
 
@@ -112,7 +113,7 @@ describe("visibleFoldersFor", () => {
   });
   it("shows the viewer only the folders admin enabled for its participant", () => {
     const keys = visibleFoldersFor(MOCK_USER.participantId, SEED_REQUIREMENTS, SEED_SELECTIONS).map((f) => f.key);
-    expect(keys).toEqual(["imagenes", "logos", "guias-de-marca"]);
+    expect(keys).toEqual(["imagenes", "logos", "guias-de-marca", "pdf", "archivos-word"]);
   });
 });
 
@@ -129,5 +130,23 @@ describe("upgradeCatalog", () => {
     expect(upgradeCatalog(own).map((r) => r.id)).toEqual(["pdf", "archivos-word"]);
     expect(upgradeCatalog(own)[0]).toEqual(own[0]);
     expect(upgradeCatalog(SEED_REQUIREMENTS)).toEqual(SEED_REQUIREMENTS);
+  });
+});
+
+describe("withDefaultSelections", () => {
+  it("selects PDF and Word for every participant, keeping what each one had", () => {
+    expect(withDefaultSelections({ a: ["logos", "pdf"] }, ["a", "b"], SEED_REQUIREMENTS)).toEqual({
+      a: ["logos", "pdf", "archivos-word"],
+      b: ["pdf", "archivos-word"],
+    });
+  });
+  it("skips a default the admin removed from the catalog", () => {
+    const withoutPdf = SEED_REQUIREMENTS.filter((r) => r.id !== "pdf");
+    expect(withDefaultSelections({}, ["a"], withoutPdf)).toEqual({ a: ["archivos-word"] });
+  });
+  it("covers every seed participant", () => {
+    for (const { id } of SEED_PARTICIPANTS) {
+      expect(SEED_SELECTIONS[id]).toEqual(expect.arrayContaining(["pdf", "archivos-word"]));
+    }
   });
 });

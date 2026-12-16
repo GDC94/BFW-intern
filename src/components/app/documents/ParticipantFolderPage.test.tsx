@@ -40,7 +40,7 @@ describe("ParticipantFolderPage", () => {
   beforeEach(() => {
     db.clear();
     window.localStorage.clear();
-    window.localStorage.setItem("bfw:admin:selections:v2", JSON.stringify({ "p-01": ["logos"] }));
+    window.localStorage.setItem("bfw:admin:selections:v3", JSON.stringify({ "p-01": ["logos"] }));
   });
   afterEach(cleanup);
 
@@ -80,7 +80,7 @@ describe("ParticipantFolderPage", () => {
   });
 
   it("takes only PDFs in the PDF folder and names the refused file", async () => {
-    window.localStorage.setItem("bfw:admin:selections:v2", JSON.stringify({ "p-01": ["pdf"] }));
+    window.localStorage.setItem("bfw:admin:selections:v3", JSON.stringify({ "p-01": ["pdf"] }));
     renderPage("pdf");
     const input = await screen.findByLabelText<HTMLInputElement>("Elegir archivos", { selector: "input" });
     expect(input.accept).toBe(".pdf");

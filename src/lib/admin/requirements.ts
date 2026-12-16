@@ -80,6 +80,21 @@ export function visibleFoldersFor(
   return foldersFromRequirements(catalog.filter((r) => r.active && selected.includes(r.id)));
 }
 
+/** Requirements every participant starts with; the admin can still unselect them one by one. */
+const DEFAULT_SELECTION_IDS: readonly string[] = ["pdf", "archivos-word"];
+
+/** Adds the default requirements that are still in the catalog to each participant's selection. */
+export function withDefaultSelections(
+  selections: Record<string, string[]>,
+  participantIds: readonly string[],
+  catalog: readonly Requirement[],
+): Record<string, string[]> {
+  const defaults = DEFAULT_SELECTION_IDS.filter((id) => catalog.some((r) => r.id === id));
+  const next = { ...selections };
+  for (const id of participantIds) next[id] = [...new Set([...(selections[id] ?? []), ...defaults])];
+  return next;
+}
+
 export function toggleRequirementActive(catalog: Requirement[], id: string): Requirement[] {
   return catalog.map((r) => (r.id === id ? { ...r, active: !r.active } : r));
 }

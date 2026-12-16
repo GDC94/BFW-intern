@@ -85,4 +85,15 @@ describe("adminReducer", () => {
     expect(s.hydrated).toBe(true);
     expect(s.requirements.length).toBeGreaterThan(0);
   });
+
+  it("starts a new participant with PDF and Word selected, unless removed from the catalog", () => {
+    const s0 = initialAdminState();
+    const s1 = adminReducer(s0, { type: "createParticipant", id: "p-new", input });
+    expect(s1.selections["p-new"]).toEqual(["pdf", "archivos-word"]);
+    expect(s1.selections["p-01"]).toEqual(s0.selections["p-01"]);
+
+    const removed = adminReducer(s0, { type: "removeRequirement", id: "pdf" });
+    const s2 = adminReducer(removed, { type: "createParticipant", id: "p-new", input });
+    expect(s2.selections["p-new"]).toEqual(["archivos-word"]);
+  });
 });

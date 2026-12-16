@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer 
 import { readLocal, writeLocal } from "@/lib/storage/local";
 
 import { isParticipant } from "./participants";
-import { isRequirement, upgradeCatalog } from "./requirements";
+import { isRequirement, upgradeCatalog, withDefaultSelections } from "./requirements";
 import { isArrayOf, PARTICIPANTS_KEY } from "./storage";
 import { adminReducer, initialAdminState, type AdminState } from "./state";
 import type { Participant, ParticipantInput, Requirement } from "./types";
@@ -13,7 +13,9 @@ import type { Participant, ParticipantInput, Requirement } from "./types";
 const REQUIREMENTS_KEY = "bfw:admin:requirements:v3";
 /** Catalogs saved before PDF and Word existed; upgraded once, when there is no v3 copy yet. */
 const REQUIREMENTS_KEY_V2 = "bfw:admin:requirements:v2";
-const SELECTIONS_KEY = "bfw:admin:selections:v2";
+const SELECTIONS_KEY = "bfw:admin:selections:v3";
+/** Selections saved before PDF and Word were defaults; upgraded once, when there is no v3 copy yet. */
+const SELECTIONS_KEY_V2 = "bfw:admin:selections:v2";
 
 function isSelections(value: unknown): value is Record<string, string[]> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
@@ -43,18 +45,22 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const seed = initialAdminState();
     const isCatalog = isArrayOf(isRequirement);
-    dispatch({
-      type: "hydrate",
-      data: {
-        participants: readLocal(PARTICIPANTS_KEY, seed.participants, isArrayOf(isParticipant)),
-        requirements: readLocal(
-          REQUIREMENTS_KEY,
-          upgradeCatalog(readLocal(REQUIREMENTS_KEY_V2, seed.requirements, isCatalog)),
-          isCatalog,
-        ),
-        selections: readLocal(SELECTIONS_KEY, seed.selections, isSelections),
-      },
-    });
+    const participants = readLocal(PARTICIPANTS_KEY, seed.participants, isArrayOf(isParticipant));
+    const requirements = readLocal(
+      REQUIREMENTS_KEY,
+      upgradeCatalog(readLocal(REQUIREMENTS_KEY_V2, seed.requirements, isCatalog)),
+      isCatalog,
+    );
+    const selections = readLocal(
+      SELECTIONS_KEY,
+      withDefaultSelections(
+        readLocal(SELECTIONS_KEY_V2, seed.selections, isSelections),
+        participants.map((p) => p.id),
+        requirements,
+      ),
+      isSelections,
+    );
+    dispatch({ type: "hydrate", data: { participants, requirements, selections } });
   }, []);
 
   // Never write before hydration: it would overwrite the stored copy with the seed.
